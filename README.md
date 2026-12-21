@@ -1,4 +1,4 @@
-# Tata Claude
+# 타타챗 (TataChat)
 
 Claude Code를 터미널처럼 쓰는 가벼운 맥 앱. 왈리미 온천 배경.
 
@@ -10,7 +10,7 @@ Claude Code를 터미널처럼 쓰는 가벼운 맥 앱. 왈리미 온천 배경
 
 ## 설치
 ```
-zsh tools/build.sh        # → /Applications/Tata Claude.app
+zsh tools/build.sh        # → /Applications/타타챗.app
 ```
 
 ## 파일 (기능별)
@@ -27,3 +27,5 @@ zsh tools/build.sh        # → /Applications/Tata Claude.app
 
 타타뷰(Tataview_Owner)의 Claude 칸 코드(Chat.swift, Terminal.swift, chat.js, pty.c, xterm)를 떼어 와서 줄임.
 시험용: `TC_DEBUG=1`(오가는 명령 찍기), `TC_EVAL="JS"`(3초 뒤 실행)
+
+만든 과정(시안·구조·헤맨 것): [docs/만든_과정.md](docs/만든_과정.md)

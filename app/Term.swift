@@ -61,7 +61,7 @@ enum Env {
         var env = ProcessInfo.processInfo.environment
         // 다른 Claude Code 안에서 켰을 때 물려받는 표시 지우기 (안 지우면 대화 기록이 안 남음)
         for k in env.keys where k == "CLAUDECODE" || k.hasPrefix("CLAUDE_CODE_") { env[k] = nil }
-        env["TERM_PROGRAM"] = "TataClaude"
+        env["TERM_PROGRAM"] = "TataChat"
         if !(env["LANG"] ?? "").contains("UTF-8") { env["LANG"] = "ko_KR.UTF-8" }
         return env
     }

@@ -1,7 +1,7 @@
 #!/bin/zsh
-# Tata Claude 빌드 → /Applications/Tata Claude.app 설치.  zsh tools/build.sh   (설치 없이: zsh tools/build.sh --no-install)
+# 타타챗 빌드 → /Applications/타타챗.app 설치.  zsh tools/build.sh   (설치 없이: zsh tools/build.sh --no-install)
 set -e; cd "$(dirname "$0")/.."
-VER=$(cat VERSION); OUT=build; APP="$OUT/Tata Claude.app"
+VER=$(cat VERSION); OUT=build; APP="$OUT/타타챗.app"
 mkdir -p $OUT web/themes
 swift tools/make_art.swift
 I=$OUT/AppIcon.iconset; rm -rf $I; mkdir -p $I
@@ -11,17 +11,17 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns $I -o $OUT/AppIcon.icns
 clang -c -O2 -target arm64-apple-macos13 app/pty.c -o $OUT/pty.o
-swiftc -O -target arm64-apple-macos13 -import-objc-header app/pty.h -o $OUT/TataClaude app/*.swift $OUT/pty.o -framework Cocoa -framework WebKit
+swiftc -O -target arm64-apple-macos13 -import-objc-header app/pty.h -o $OUT/TataChat app/*.swift $OUT/pty.o -framework Cocoa -framework WebKit
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp $OUT/TataClaude "$APP/Contents/MacOS/"; cp -R web "$APP/Contents/Resources/web"; cp $OUT/AppIcon.icns "$APP/Contents/Resources/"
+cp $OUT/TataChat "$APP/Contents/MacOS/"; cp -R web "$APP/Contents/Resources/web"; cp $OUT/AppIcon.icns "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Tata Claude</string>
-<key>CFBundleDisplayName</key><string>Tata Claude</string>
-<key>CFBundleIdentifier</key><string>app.tata.claude-window</string>
-<key>CFBundleExecutable</key><string>TataClaude</string>
+<key>CFBundleName</key><string>타타챗</string>
+<key>CFBundleDisplayName</key><string>타타챗</string>
+<key>CFBundleIdentifier</key><string>app.tata.chat</string>
+<key>CFBundleExecutable</key><string>TataChat</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$VER</string>
@@ -31,4 +31,4 @@ cat > "$APP/Contents/Info.plist" <<PL
 </dict></plist>
 PL
 codesign --force --deep -s - "$APP"
-if [[ "$1" != "--no-install" ]]; then rm -rf "/Applications/Tata Claude.app"; ditto "$APP" "/Applications/Tata Claude.app"; echo "설치: /Applications/Tata Claude.app"; else echo "빌드: $APP"; fi
+if [[ "$1" != "--no-install" ]]; then rm -rf "/Applications/Tata Claude.app" "/Applications/타타챗.app"; ditto "$APP" "/Applications/타타챗.app"; echo "설치: /Applications/타타챗.app"; else echo "빌드: $APP"; fi

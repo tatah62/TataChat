@@ -1,7 +1,7 @@
 import Cocoa
 import WebKit
 
-// Tata Claude — Claude Code를 터미널처럼 쓰는 가벼운 창. 말풍선/터미널 두 모드, 온천 배경
+// 타타챗 — Claude Code를 터미널처럼 쓰는 가벼운 창. 말풍선/터미널 두 모드, 온천 배경
 // 창 하나 = 폴더 하나 = Claude 하나. ⌘N 새 창(폴더 고르기), ⌘O 이 창 폴더 바꾸기, ⌘R 새 대화
 
 /// 웹 → 앱 메시지를 창에 넘기는 얇은 연결 (WKUserContentController가 창을 꽉 붙잡지 않게)
@@ -137,7 +137,7 @@ final class App: NSObject, NSApplicationDelegate {
         func it(_ t: String, _ a: Selector?, _ k: String, _ mods: NSEvent.ModifierFlags = .command, target: AnyObject? = nil) -> NSMenuItem {
             let i = NSMenuItem(title: t, action: a, keyEquivalent: k); i.keyEquivalentModifierMask = mods; if let tg = target { i.target = tg }; return i
         }
-        sub("Tata Claude", [it("Tata Claude 숨기기", #selector(NSApplication.hide(_:)), "h"), .separator(), it("Tata Claude 끝내기", #selector(NSApplication.terminate(_:)), "q")])
+        sub("타타챗", [it("타타챗 숨기기", #selector(NSApplication.hide(_:)), "h"), .separator(), it("타타챗 끝내기", #selector(NSApplication.terminate(_:)), "q")])
         sub("파일", [it("새 창…", #selector(newWindow(_:)), "n", target: self), it("이 창 폴더 바꾸기…", #selector(openFolder(_:)), "o", target: self),
                    it("새 대화", #selector(restart(_:)), "r", target: self), .separator(), it("창 닫기", #selector(NSWindow.performClose(_:)), "w")])
         sub("편집", [it("실행 취소", Selector(("undo:")), "z"), it("실행 복귀", Selector(("redo:")), "z", [.command, .shift]), .separator(),
