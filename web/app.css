@@ -4,7 +4,7 @@ html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--fg); font: 13px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif;
   display: flex; flex-direction: column; overflow: hidden; --fs: 13px; }
 #stage { flex: 1; position: relative; min-height: 0;
-  background: url(themes/dog.png) no-repeat right 18px bottom 8px / 56px auto, var(--art) no-repeat right bottom / auto var(--art-h);
+  background-repeat: no-repeat; background-position: right 18px bottom 8px, right bottom;
   image-rendering: pixelated; }
 #chatlog, #term { position: absolute; inset: 0; }
 #term { padding: 8px 6px 4px 12px; }
