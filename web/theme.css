@@ -1,0 +1,16 @@
+/* 온천 테마 두 개 — 색은 여기만. 배경 그림은 themes/ (tools/make_art.swift로 만듦)
+   밤 = 노천탕 밤 (물빛 남청), 낮 = 휴게실 낮 (다다미 초록) */
+body.night {
+  --bg: #1E3B42; --fg: #F6EEDC; --dim: #9DB5B8; --cur: #F0CF8A; --sel: #3B6670; --line: #2E5058;
+  --me: #2F5A63; --me-fg: #F6EEDC; --ai: rgba(26,53,59,.82); --card: rgba(20,44,50,.9);
+  --black: #1A353B; --red: #F2958A; --green: #B5DDB0; --yellow: #F0CF8A; --blue: #A8D4E6; --magenta: #E3B0D2; --cyan: #9FDCD3; --white: #DCE6E2;
+  --bblack: #7F9EA3; --bred: #F7B0A6; --bgreen: #CDEBC8; --byellow: #F7DFA8; --bblue: #C3E3F0; --bmagenta: #EDC9E1; --bcyan: #BDEAE3; --bwhite: #FFFFFF;
+  --art: url(themes/night.png); --art-h: 100%;
+}
+body.day {
+  --bg: #EEF0DE; --fg: #2E3524; --dim: #6B7158; --cur: #5E7F34; --sel: #D3DAB5; --line: #D6DBBE;
+  --me: #DCE3C2; --me-fg: #2E3524; --ai: rgba(247,248,238,.85); --card: rgba(247,248,238,.95);
+  --black: #2E3524; --red: #B0473B; --green: #4E7A3A; --yellow: #94701F; --blue: #2F6578; --magenta: #8E4E77; --cyan: #3E7F78; --white: #B9BCA6;
+  --bblack: #6B7158; --bred: #C25A4C; --bgreen: #5E8C47; --byellow: #A9832C; --bblue: #3B7890; --bmagenta: #A05F89; --bcyan: #4F948C; --bwhite: #FAFBF2;
+  --art: url(themes/day.png); --art-h: 68%;
+}

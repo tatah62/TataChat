@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<script>window.onerror=(m,src,l,c)=>webkit.messageHandlers.tc.postMessage({cmd:"log",args:{m:m+" @"+String(src).split("/").pop()+":"+l}});</script>
+<link rel="stylesheet" href="xterm/xterm.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="chat.css">
+</head>
+<body class="night mode-chat">
+  <main id="stage">
+    <div id="chatlog"></div>
+    <div id="term"></div>
+    <div id="pills">
+      <span class="sw" id="modesw"><button data-m="chat" title="⌘T">말풍선</button><button data-m="term" title="⌘T">터미널</button></span>
+      <span class="sw" id="themesw"><button data-t="night" title="⌘L">밤</button><button data-t="day" title="⌘L">낮</button></span>
+    </div>
+  </main>
+  <footer id="bar"><textarea id="input" rows="1" spellcheck="false"></textarea></footer>
+  <script src="marked.min.js"></script>
+  <script src="xterm/xterm.js"></script>
+  <script src="xterm/addon-fit.js"></script>
+  <script src="xterm/addon-unicode11.js"></script>
+  <script src="theme.js"></script>
+  <script src="chat.js"></script>
+  <script src="term.js"></script>
+  <script src="app.js"></script>
+</body></html>

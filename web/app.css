@@ -1,0 +1,25 @@
+/* 창 뼈대: 배경 그림 · 오른쪽 위 스위치 · 아래 입력줄 */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 13px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif;
+  display: flex; flex-direction: column; overflow: hidden; --fs: 13px; }
+#stage { flex: 1; position: relative; min-height: 0;
+  background: url(themes/dog.png) no-repeat right 18px bottom 8px / 56px auto, var(--art) no-repeat right bottom / auto var(--art-h);
+  image-rendering: pixelated; }
+#chatlog, #term { position: absolute; inset: 0; }
+#term { padding: 8px 6px 4px 12px; }
+body.mode-chat #term, body.mode-term #chatlog { visibility: hidden; }
+.xterm, .xterm-viewport, .xterm-screen { background: transparent !important; }
+.xterm-viewport::-webkit-scrollbar { width: 8px; } .xterm-viewport::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+#pills { position: absolute; top: 6px; right: 10px; display: flex; gap: 6px; opacity: .35; transition: opacity .15s; z-index: 5; }
+#pills:hover { opacity: 1; }
+.sw { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.sw button { border: 0; background: none; color: var(--dim); font: 11px -apple-system, sans-serif; padding: 2px 8px; cursor: pointer; }
+.sw button.on { background: var(--sel); color: var(--fg); }
+
+#bar { padding: 6px 10px 9px; border-top: 1px solid var(--line); background: var(--bg); }
+#input { width: 100%; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; max-height: 180px;
+  background: var(--card); color: var(--fg); font: var(--fs)/1.45 Menlo, "Apple SD Gothic Neo", monospace; outline: none; caret-color: var(--cur); }
+#input:focus { border-color: var(--cur); }
+#input::placeholder { color: var(--dim); opacity: .8; }

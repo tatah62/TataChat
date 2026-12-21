@@ -1,0 +1,219 @@
+// 말풍선 모드: Claude Code를 화면 없이(stream-json) 돌리고 메신저처럼 그림 (모양은 chat.css)
+//   내 말 = 오른쪽 말풍선 · Claude 답 = 왼쪽 말풍선(깜찍이) · 파일 읽기/명령 = 한 줄로 접힘 · "이거 해도 돼?" = 버튼
+// 타타뷰 web/chat.js에서 가져와 줄임
+window.TCChat = (function () {
+  const log = document.getElementById('chatlog');
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const base = p => String(p || '').split('/').pop();
+  const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
+  const md = s => { try { return marked.parse(s || ''); } catch (e) { return `<p>${esc(s)}</p>`; } };
+  let typing = null, running = false, busy = false, sid = null, turn = null, curMsg = null;
+  const streamed = new Set(), tools = new Map(), always = new Set(), edits = new Map();
+
+  const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  function stick(f) { const b = nearBottom(); f(); if (b) log.scrollTop = log.scrollHeight; }
+  function add(html) { const d = document.createElement('div'); d.innerHTML = html; const el = d.firstElementChild; stick(() => log.insertBefore(el, typing && typing.isConnected ? typing : null)); return el; }
+  function setTyping(text) {
+    if (!text) { typing?.remove(); typing = null; return; }
+    if (!typing) { typing = document.createElement('div'); typing.className = 'c-typing'; stick(() => log.appendChild(typing)); }
+    typing.innerHTML = `<span class="dots"><span></span><span></span><span></span></span>${esc(text)}`;
+  }
+  const note = t => add(`<div class="c-note">${esc(t)}</div>`);
+
+  // ---------- 시작 · 보내기 · 멈추기 ----------
+  async function start({ resume, replayIt } = {}) {
+    busy = false; turn = null; sid = null; [streamed, tools, always, edits].forEach(x => x.clear());
+    log.innerHTML = ''; typing = null;
+    if (replayIt) {   // 터미널에서 넘어올 때: 그 대화를 다시 그리고 같은 번호로 이어감
+      const h = await TC.call('history', { sid: resume || '' });
+      if (h && h.sid) { resume = h.sid; sid = h.sid; replay(h.lines || []); note('여기까지 지난 대화'); } else resume = '';
+    }
+    const r = await TC.call('chatStart', { resume: resume || '' });
+    running = !!(r && r.ok);
+    if (!running) note('Claude를 시작할 수 없어. 터미널에서 claude가 되는지 확인해줘.');
+  }
+  function send(text) {
+    if (!text.trim()) return;
+    if (!running) { note('Claude가 꺼져 있어. ⌘R 누르면 새로 시작해.'); return; }
+    add(`<div class="c-me">${md(text)}</div>`);
+    log.scrollTop = log.scrollHeight;
+    TC.call('chatWrite', { line: JSON.stringify({ type: 'user', message: { role: 'user', content: text } }) });
+    busy = true; turn = null; setTyping('생각 중…');
+  }
+  function interrupt() {
+    if (!busy) return false;
+    TC.call('chatWrite', { line: JSON.stringify({ type: 'control_request', request_id: 'int' + Date.now(), request: { subtype: 'interrupt' } }) });
+    setTyping('멈추는 중…'); return true;
+  }
+
+  // ---------- Claude 답 말풍선 ----------
+  function ensureTurn() {
+    if (turn && turn.el.isConnected) return turn;
+    const el = add(`<div class="c-ai"><img class="av" src="themes/dog.png" alt=""><div class="bub"></div></div>`);
+    turn = { el, box: el.querySelector('.bub'), blk: null, steps: null, t0: Date.now(), n: 0 };
+    return turn;
+  }
+  function textBlock() {
+    const t = ensureTurn();
+    if (!t.blk) { const d = document.createElement('div'); d.className = 'c-text'; stick(() => t.box.appendChild(d)); t.blk = { el: d, text: '' }; t.steps = null; }
+    return t.blk;
+  }
+  let rT = null;
+  function paintText(b, now) {
+    clearTimeout(rT);
+    const go = () => stick(() => { b.el.innerHTML = md(b.text); });
+    if (now) go(); else rT = setTimeout(go, 60);
+  }
+  function stepLine(u) {
+    const t = ensureTurn();
+    if (!t.steps) {
+      const d = document.createElement('details'); d.className = 'c-steps';
+      d.innerHTML = '<summary></summary><div class="ls"></div>';
+      stick(() => t.box.appendChild(d)); t.steps = { el: d, n: 0 }; t.blk = null;
+    }
+    const s = t.steps; s.n++; t.n++;
+    s.el.querySelector('summary').textContent = `작업 ${s.n}개`;
+    const line = document.createElement('div'); line.className = 's run';
+    line.innerHTML = describe(u.name, u.input || {});
+    s.el.querySelector('.ls').appendChild(line);
+    tools.set(u.id, line);
+    setTyping('작업 중…');
+    if (/^(Edit|MultiEdit|Write)$/.test(u.name)) edits.set(u.id, u);
+  }
+  function describe(name, i) {
+    const b = s => `<b>${esc(s)}</b>`;
+    switch (name) {
+      case 'Read': return '읽음 ' + b(base(i.file_path));
+      case 'Grep': return '찾음 ' + b('"' + clip(i.pattern, 40) + '"');
+      case 'Glob': return '파일 찾음 ' + b(clip(i.pattern, 40));
+      case 'Bash': return '명령 ' + b(clip(i.description || i.command, 60));
+      case 'Edit': case 'MultiEdit': return '고침 ' + b(base(i.file_path));
+      case 'Write': return '씀 ' + b(base(i.file_path));
+      case 'WebSearch': return '웹 검색 ' + b('"' + clip(i.query, 40) + '"');
+      case 'WebFetch': return '웹 읽음 ' + b(clip(i.url, 50));
+      case 'Task': case 'Agent': return '도우미 ' + b(clip(i.description, 50));
+      case 'TodoWrite': return '할 일 정리';
+      default: return b(name);
+    }
+  }
+  function diffBody(u) {
+    const i = u.input || {};
+    const es = u.name === 'MultiEdit' ? (i.edits || []) : u.name === 'Edit' ? [i] : [];
+    const L = (s, cls, sign) => String(s || '').split('\n').slice(0, 12).map(x => `<div class="${cls}">${sign} ${esc(x)}</div>`).join('');
+    return { n: es.length, html: u.name === 'Write' ? L(i.content, 'add', '+') : es.map(e => L(e.old_string, 'del', '-') + L(e.new_string, 'add', '+')).join('<div class="gap"></div>') };
+  }
+  function diffCard(u) {
+    const i = u.input || {}, t = ensureTurn(), { n, html } = diffBody(u);
+    const d = document.createElement('div'); d.className = 'c-diff';
+    d.innerHTML = `<div class="hd"><span><b>${esc(base(i.file_path))}</b> · ${u.name === 'Write' ? '새로 씀' : n + '곳 고침'}</span><button data-open="${esc(i.file_path || '')}">열기</button></div><div class="bd">${html}</div>`;
+    stick(() => t.box.appendChild(d)); t.steps = null; t.blk = null;
+  }
+  function toolDone(id, err) {
+    const u = edits.get(id); if (u) { edits.delete(id); if (!err) diffCard(u); }
+    const l = tools.get(id); if (!l) return;
+    l.classList.remove('run'); l.classList.add(err ? 'err' : 'ok');
+  }
+
+  // ---------- "이거 해도 돼?" ----------
+  function permCard(req) {
+    const r = req.request, name = r.tool_name, i = r.input || {};
+    const reply = (allow, extra) => TC.call('chatWrite', { line: JSON.stringify({ type: 'control_response', response: { subtype: 'success', request_id: req.request_id,
+      response: allow ? { behavior: 'allow', updatedInput: extra || i } : { behavior: 'deny', message: '사용자가 안 된다고 했어' } } }) });
+    if (always.has(name)) { reply(true); return; }
+    setTyping('');
+    const t = ensureTurn();
+    const d = document.createElement('div'); d.className = 'c-perm';
+    if (name === 'AskUserQuestion' && Array.isArray(i.questions)) {
+      const answers = {};
+      d.innerHTML = i.questions.map((q, k) => `<div class="q">${esc(q.question)}</div><div class="b" data-k="${k}">${(q.options || []).map((o, j) => `<button data-j="${j}" title="${esc(o.description || '')}">${esc(o.label)}</button>`).join('')}</div>`).join('');
+      d.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-j]'); if (!btn || d.classList.contains('done')) return;
+        const k = +btn.parentElement.dataset.k, q = i.questions[k];
+        answers[q.question] = q.options[+btn.dataset.j].label;
+        btn.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('pri', x === btn));
+        if (Object.keys(answers).length === i.questions.length) { d.classList.add('done'); reply(true, { ...i, answers }); setTyping('작업 중…'); }
+      });
+    } else {
+      const what = /^(Edit|MultiEdit|Write|NotebookEdit)$/.test(name) ? `${base(i.file_path || i.notebook_path)} 고쳐도 돼?`
+        : name === 'Bash' ? '이 명령 실행해도 돼?' : `${name} 써도 돼?`;
+      const detail = name === 'Bash' ? (i.command || '') : i.file_path || i.url || i.query || i.pattern || '';
+      const u = edits.get(r.tool_use_id); if (u) edits.delete(r.tool_use_id);
+      d.innerHTML = `<div class="q">${esc(what)}</div>${u ? `<div class="c-diff in"><div class="bd">${diffBody(u).html}</div></div>` : detail ? `<div class="d">${esc(clip(detail, 300))}</div>` : ''}` +
+        `<div class="b"><button class="pri" data-a="y">허용</button><button data-a="all">이번 대화 동안 계속 허용</button><button data-a="n">안 돼</button></div>`;
+      d.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-a]'); if (!btn || d.classList.contains('done')) return;
+        const a = btn.dataset.a; d.classList.add('done');
+        if (a === 'all') always.add(name);
+        reply(a !== 'n');
+        d.querySelector('.b').innerHTML = `<span class="ans">${a === 'n' ? '안 된다고 했어' : a === 'all' ? '이번 대화 동안 계속 허용' : '허용했어'}</span>`;
+        setTyping(a === 'n' ? '생각 중…' : '작업 중…');
+      });
+    }
+    stick(() => t.box.appendChild(d)); t.steps = null; t.blk = null;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // ---------- Claude Code에서 오는 줄 ----------
+  function event(o) {
+    if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { return; } }
+    const ty = o.type;
+    if (ty === 'system') { if (o.subtype === 'init') sid = o.session_id; return; }
+    if (ty === 'stream_event') {
+      const ev = o.event || {};
+      if (ev.type === 'message_start') curMsg = ev.message && ev.message.id;
+      else if (ev.type === 'content_block_start') {
+        const cb = ev.content_block || {};
+        if (cb.type === 'text') { if (turn) turn.blk = null; textBlock(); setTyping(''); }
+        else if (cb.type === 'thinking') setTyping('생각 중…');
+      } else if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') {
+        if (curMsg) streamed.add(curMsg);
+        const b = textBlock(); b.text += ev.delta.text; paintText(b);
+      } else if (ev.type === 'content_block_stop' && turn && turn.blk) paintText(turn.blk, true);
+      return;
+    }
+    if (ty === 'assistant') {
+      if (o.parent_tool_use_id) return;
+      const m = o.message || {};
+      for (const c of m.content || []) {
+        if (c.type === 'text' && !streamed.has(m.id) && c.text) { const b = textBlock(); b.text += c.text; paintText(b, true); }
+        else if (c.type === 'tool_use') stepLine(c);
+      }
+      return;
+    }
+    if (ty === 'user') {
+      const content = (o.message || {}).content;
+      if (Array.isArray(content)) for (const c of content) if (c.type === 'tool_result') toolDone(c.tool_use_id, c.is_error);
+      return;
+    }
+    if (ty === 'control_request' && o.request && o.request.subtype === 'can_use_tool') { permCard(o); return; }
+    if (ty === 'result') {
+      busy = false; setTyping('');
+      if (turn && turn.n) { const sec = Math.round((Date.now() - turn.t0) / 1000); turn.el.querySelectorAll('.c-steps summary').forEach(x => { if (!/·/.test(x.textContent)) x.textContent += ` · ${sec}초`; }); }
+      if (o.is_error || (o.subtype && o.subtype !== 'success')) note('중간에 멈췄어' + (o.result ? ': ' + clip(o.result, 200) : ''));
+      turn = null;
+    }
+  }
+  function replay(lines) {
+    for (const l of lines) {
+      let o; try { o = JSON.parse(l); } catch (e) { continue; }
+      if (o.isSidechain || o.isMeta) continue;
+      if (o.type === 'user') {
+        const c = o.message && o.message.content;
+        const text = typeof c === 'string' ? c : Array.isArray(c) ? c.filter(x => x.type === 'text').map(x => x.text).join('\n') : '';
+        if (text && !/^\s*</.test(text)) { add(`<div class="c-me">${md(text)}</div>`); turn = null; }
+        if (Array.isArray(c)) for (const x of c) if (x.type === 'tool_result') toolDone(x.tool_use_id, x.is_error);
+      } else if (o.type === 'assistant' && o.message) {
+        for (const x of o.message.content || []) {
+          if (x.type === 'text' && x.text) { if (turn) turn.blk = null; const b = textBlock(); b.text = x.text; paintText(b, true); turn.blk = null; }
+          else if (x.type === 'tool_use') stepLine(x);
+        }
+      }
+    }
+    edits.clear(); turn = null; setTyping('');
+    log.scrollTop = log.scrollHeight;
+  }
+  function exited() { if (running) { running = false; busy = false; setTyping(''); note('Claude가 끝났어. ⌘R 누르면 새로 시작해.'); } }
+  log.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o && o.dataset.open) TC.call('openPath', { path: o.dataset.open }); });
+
+  return { start, send, interrupt, event, exited, isBusy: () => busy, sessionId: () => sid };
+})();
