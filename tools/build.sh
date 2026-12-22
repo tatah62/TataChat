@@ -1,7 +1,7 @@
 #!/bin/zsh
-# 타타챗 빌드 → /Applications/타타챗.app 설치.  zsh tools/build.sh   (설치 없이: zsh tools/build.sh --no-install)
+# 타타챗 빌드 → /Applications/TataChat.app 설치 (파일 이름은 영어, 보이는 이름은 타타챗).  zsh tools/build.sh   (설치 없이: zsh tools/build.sh --no-install)
 set -e; cd "$(dirname "$0")/.."
-VER=$(cat VERSION); OUT=build; APP="$OUT/타타챗.app"
+VER=$(cat VERSION); OUT=build; APP="$OUT/TataChat.app"
 mkdir -p $OUT web/themes
 swift tools/make_art.swift
 I=$OUT/AppIcon.iconset; rm -rf $I; mkdir -p $I
@@ -18,8 +18,10 @@ cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>타타챗</string>
-<key>CFBundleDisplayName</key><string>타타챗</string>
+<key>CFBundleName</key><string>TataChat</string>
+<key>CFBundleDisplayName</key><string>TataChat</string>
+<key>LSHasLocalizedDisplayName</key><true/>
+<key>CFBundleDevelopmentRegion</key><string>ko</string>
 <key>CFBundleIdentifier</key><string>app.tata.chat</string>
 <key>CFBundleExecutable</key><string>TataChat</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
@@ -30,5 +32,15 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PL
+for l in ko en; do   # 보이는 이름
+  mkdir -p "$APP/Contents/Resources/$l.lproj"
+  printf '"CFBundleDisplayName" = "타타챗";\n"CFBundleName" = "타타챗";\n' > "$APP/Contents/Resources/$l.lproj/InfoPlist.strings"
+done
 codesign --force --deep -s - "$APP"
-if [[ "$1" != "--no-install" ]]; then rm -rf "/Applications/Tata Claude.app" "/Applications/타타챗.app"; ditto "$APP" "/Applications/타타챗.app"; echo "설치: /Applications/타타챗.app"; else echo "빌드: $APP"; fi
+if [[ "$1" == "--no-install" ]]; then echo "빌드: $APP"; exit; fi
+DST="/Applications/TataChat.app"
+[[ -d "/Applications/타타챗.app" && ! -d "$DST" ]] && mv "/Applications/타타챗.app" "$DST"   # 옛 한글 파일 이름에서 옮기기
+rm -rf "/Applications/Tata Claude.app" "/Applications/타타챗.app" "$DST/Contents"
+ditto "$APP" "$DST"
+rm -rf "$OUT"   # 사본이 남으면 앱 목록에 두 개로 뜸
+echo "설치: $DST"
