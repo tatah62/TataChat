@@ -16,11 +16,20 @@ window.TC = (function () {
 
   // ---------- 테마 · 글자 크기 ----------
   const THEMES = ['night', 'day', 'wall'];   // ⌘L 누르면 이 순서로
+  // 그림 진하기(0~100): 배경마다 따로 기억. 숲 사진은 말풍선이 묻혀서 처음부터 연하게
+  const PIC = { night: 100, day: 100, wall: 55 };
+  const pic = document.getElementById('pic');
+  function paintPic() {
+    const v = +(localStorage['pic_' + S.theme] ?? PIC[S.theme]);
+    pic.value = v; document.getElementById('picval').textContent = v + '%';
+    body.style.setProperty('--veil', (100 - v) + '%');
+  }
+  pic.addEventListener('input', () => { localStorage['pic_' + S.theme] = pic.value; paintPic(); });
   function setTheme(t) {
     S.theme = localStorage.theme = t;
     THEMES.forEach(k => body.classList.toggle(k, k === t));
     document.querySelectorAll('#themesw button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-    TCTerm.retheme();
+    paintPic(); TCTerm.retheme();
     call('theme', { bg: Theme.v('--bg'), dark: t === 'day' ? '0' : '1' });
   }
   function zoom(d) {

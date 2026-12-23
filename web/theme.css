@@ -14,7 +14,7 @@ body.day {
 }
 body.wall {
   --bg: #1F2A1F; --fg: #F0F1E4; --dim: #A9B8A6; --cur: #D9DC9A; --sel: #48604A; --line: #35452F;
-  --me: #3A5140; --me-fg: #F0F1E4; --ai: rgba(24,33,24,.82); --card: rgba(24,33,24,.9);
+  --me: #4A6B52; --me-fg: #F0F1E4; --ai: rgba(24,33,24,.94); --card: rgba(24,33,24,.9);
   --black: #1A231A; --red: #F0968A; --green: #B2D9A0; --yellow: #E6D08C; --blue: #A6CCDC; --magenta: #DDB0CC; --cyan: #A0D6C4; --white: #DCE3D6;
   --bblack: #8FA08C; --bred: #F6B0A6; --bgreen: #CBE8BC; --byellow: #F2E0AA; --bblue: #C2DEEA; --bmagenta: #EAC8DE; --bcyan: #BEE6D8; --bwhite: #FFFFFF;
 }
