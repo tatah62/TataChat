@@ -1,7 +1,7 @@
 {
   "name": "tatachat",
   "productName": "TataChat",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "타타챗 윈도우판 (Electron) — web/ 화면은 맥과 같이 쓰고, app/*.swift가 하던 일만 새로",
   "author": "Tata",

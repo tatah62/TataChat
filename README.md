@@ -18,7 +18,7 @@ zsh tools/build.sh        # → /Applications/타타챗.app
 cd win
 npm install
 npm start          # 바로 켜 보기
-npm run dist       # → win/dist/TataChat-0.2.0-win-setup.exe
+npm run dist       # → win/dist/TataChat-0.2.1-win-setup.exe
 ```
 - ⌘ 대신 **Ctrl** (Ctrl+L, Ctrl+N…). 메뉴는 왼쪽 위 ☰
 - `npm start`에서 electron이 없다고 하면 `node node_modules/electron/install.js`
