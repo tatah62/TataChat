@@ -4,7 +4,7 @@
 window.TCChat = (function () {
   const log = document.getElementById('chatlog');
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const base = p => String(p || '').split('/').pop();
+  const base = p => String(p || '').split(/[\\/]/).pop();
   const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
   const md = s => { try { return marked.parse(s || ''); } catch (e) { return `<p>${esc(s)}</p>`; } };
   let typing = null, running = false, busy = false, sid = null, turn = null, curMsg = null;
@@ -86,7 +86,7 @@ window.TCChat = (function () {
       case 'Read': return '읽음 ' + b(base(i.file_path));
       case 'Grep': return '찾음 ' + b('"' + clip(i.pattern, 40) + '"');
       case 'Glob': return '파일 찾음 ' + b(clip(i.pattern, 40));
-      case 'Bash': return '명령 ' + b(clip(i.description || i.command, 60));
+      case 'Bash': case 'PowerShell': return '명령 ' + b(clip(i.description || i.command, 60));
       case 'Edit': case 'MultiEdit': return '고침 ' + b(base(i.file_path));
       case 'Write': return '씀 ' + b(base(i.file_path));
       case 'WebSearch': return '웹 검색 ' + b('"' + clip(i.query, 40) + '"');
@@ -134,9 +134,10 @@ window.TCChat = (function () {
         if (Object.keys(answers).length === i.questions.length) { d.classList.add('done'); reply(true, { ...i, answers }); setTyping('작업 중…'); }
       });
     } else {
+      const isCmd = name === 'Bash' || name === 'PowerShell';   // PowerShell = 윈도우에서 명령 실행
       const what = /^(Edit|MultiEdit|Write|NotebookEdit)$/.test(name) ? `${base(i.file_path || i.notebook_path)} 고쳐도 돼?`
-        : name === 'Bash' ? '이 명령 실행해도 돼?' : `${name} 써도 돼?`;
-      const detail = name === 'Bash' ? (i.command || '') : i.file_path || i.url || i.query || i.pattern || '';
+        : isCmd ? '이 명령 실행해도 돼?' : `${name} 써도 돼?`;
+      const detail = isCmd ? (i.command || '') : i.file_path || i.url || i.query || i.pattern || '';
       const u = edits.get(r.tool_use_id); if (u) edits.delete(r.tool_use_id);
       d.innerHTML = `<div class="q">${esc(what)}</div>${u ? `<div class="c-diff in"><div class="bd">${diffBody(u).html}</div></div>` : detail ? `<div class="d">${esc(clip(detail, 300))}</div>` : ''}` +
         `<div class="b"><button class="pri" data-a="y">허용</button><button data-a="all">이번 대화 동안 계속 허용</button><button data-a="n">안 돼</button></div>`;

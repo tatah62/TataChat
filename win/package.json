@@ -1,0 +1,55 @@
+{
+  "name": "tatachat",
+  "productName": "TataChat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "타타챗 윈도우판 (Electron) — web/ 화면은 맥과 같이 쓰고, app/*.swift가 하던 일만 새로",
+  "author": "Tata",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "icon": "node scripts/make-icon.js",
+    "dist": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "app.tata.chat",
+    "productName": "TataChat",
+    "asar": true,
+    "npmRebuild": false,
+    "afterPack": "scripts/afterPack.js",
+    "directories": { "output": "dist", "buildResources": "res" },
+    "files": [
+      "src/**/*",
+      "res/icon.ico",
+      "package.json",
+      "!**/*.map",
+      "!**/node_modules/node-pty/{src,deps,scripts,third_party}/**",
+      "!**/node_modules/node-pty/prebuilds/{darwin-*,linux-*,win32-arm64}/**",
+      "!**/node_modules/node-pty/**/*.pdb"
+    ],
+    "asarUnpack": ["node_modules/node-pty/**"],
+    "extraResources": [{ "from": "../web", "to": "web", "filter": ["**/*", "!**/.DS_Store"] }],
+    "win": {
+      "icon": "res/icon.ico",
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "타타챗",
+      "uninstallDisplayName": "타타챗",
+      "artifactName": "TataChat-${version}-win-setup.${ext}"
+    }
+  },
+  "dependencies": { "node-pty": "1.1.0" },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0",
+    "png-to-ico": "^2.1.8",
+    "resedit": "^2.0.0"
+  }
+}

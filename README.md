@@ -13,6 +13,24 @@ Claude Code를 터미널처럼 쓰는 가벼운 맥 앱. 왈리미 온천 배경
 zsh tools/build.sh        # → /Applications/타타챗.app
 ```
 
+## 윈도우 (`win/`)
+화면(`web/`)은 맥과 같은 파일이고, `app/*.swift`가 하던 일만 Electron으로 새로 만듦. Claude Code가 먼저 깔려 있어야 함.
+```
+cd win
+npm install
+npm start          # 바로 켜 보기
+npm run dist       # → win/dist/TataChat-0.1.0-win-setup.exe
+```
+- ⌘ 대신 **Ctrl** (Ctrl+T, Ctrl+L, Ctrl+N…). 메뉴는 왼쪽 위 ☰
+- 터미널 모드에서 Claude의 Ctrl+글자가 앱 단축키와 겹치면 **Ctrl+Shift+글자** (예: Ctrl+Shift+O → Claude의 Ctrl+O)
+- `npm start`에서 electron이 없다고 하면 `node node_modules/electron/install.js`
+
+| 파일 | 하는 일 |
+|---|---|
+| `win/src/main.js` | 창·단축키·메뉴·웹 연결 (main.swift) |
+| `win/src/claude.js` | 터미널·말풍선·지난 대화 (Term.swift, Chat.swift) |
+| `win/src/preload.js` | 웹 화면을 윈도우에 맞추기: 제목 막대, 글꼴, ⌘→Ctrl |
+
 ## 파일 (기능별)
 | 파일 | 하는 일 |
 |---|---|
