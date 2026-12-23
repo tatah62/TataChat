@@ -3,38 +3,39 @@ window.TC = (function () {
   let n = 0; const wait = new Map();
   const call = (cmd, args) => new Promise(res => { const id = ++n; wait.set(id, res); webkit.messageHandlers.tc.postMessage({ id, cmd, args: args || {} }); });
   const body = document.body, input = document.getElementById('input');
-  const S = { mode: localStorage.mode || 'chat', theme: localStorage.theme || 'night', fs: +localStorage.fs || 13 };
+  const S = { mode: 'chat', theme: localStorage.theme || 'night', fs: +localStorage.fs || 13 };
   let talked = false;   // 이 창에서 말을 했나 (했으면 모드를 바꿔도 같은 대화를 이어감)
 
-  // ---------- 모드 ----------
+  // ---------- 모드: 말풍선만 씀 (터미널 모드는 화면에서 뺌, 코드는 남겨 둠) ----------
   function paintMode() {
     body.classList.toggle('mode-chat', S.mode === 'chat'); body.classList.toggle('mode-term', S.mode === 'term');
-    document.querySelectorAll('#modesw button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
     input.placeholder = S.mode === 'chat' ? 'Claude에게 말하기 · Enter 보내기 · Shift+Enter 줄바꿈 · Esc 멈추기'
       : '여기에 입력 · Enter 보내기 · Shift+Enter 줄바꿈 · 빈 칸에서 ↑↓ Esc Tab 은 Claude로';
-  }
-  function setMode(m) {
-    if (m === S.mode) return;
-    const sid = S.mode === 'chat' ? TCChat.sessionId() : '';
-    S.mode = localStorage.mode = m; paintMode();
-    if (m === 'term') { requestAnimationFrame(() => TCTerm.start(talked ? sid : '')); }
-    else TCChat.start(talked ? { replayIt: true } : {});
-    focus();
   }
   function start() { talked = false; S.mode === 'term' ? TCTerm.start('') : TCChat.start(); focus(); }
 
   // ---------- 테마 · 글자 크기 ----------
+  const THEMES = ['night', 'day', 'wall'];   // ⌘L 누르면 이 순서로
   function setTheme(t) {
     S.theme = localStorage.theme = t;
-    body.classList.toggle('night', t === 'night'); body.classList.toggle('day', t === 'day');
+    THEMES.forEach(k => body.classList.toggle(k, k === t));
     document.querySelectorAll('#themesw button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     TCTerm.retheme();
-    call('theme', { bg: Theme.v('--bg'), dark: t === 'night' ? '1' : '0' });
+    call('theme', { bg: Theme.v('--bg'), dark: t === 'day' ? '0' : '1' });
   }
   function zoom(d) {
     S.fs = localStorage.fs = Math.max(10, Math.min(22, S.fs + d));
     body.style.setProperty('--fs', S.fs + 'px'); TCTerm.font(S.fs);
   }
+
+  // ---------- 설정창 (⚙ 또는 ⌘,) ----------
+  const dlg = document.getElementById('settings');
+  const settings = () => { dlg.open ? dlg.close() : dlg.showModal(); };
+  document.getElementById('setbtn').addEventListener('click', settings);
+  document.getElementById('setclose').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // 바깥을 누르면 닫힘
+  dlg.addEventListener('close', () => focus());
+  window.addEventListener('keydown', e => { if (e.key === ',' && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) { e.preventDefault(); settings(); } });
 
   // ---------- 입력줄 (한글 조합이 깨지지 않게 여기로만 침) ----------
   function autosize() { input.style.height = 'auto'; input.style.height = Math.min(180, input.scrollHeight + 2) + 'px'; }
@@ -59,7 +60,6 @@ window.TC = (function () {
     if (e.key === 'Tab') { e.preventDefault(); TCTerm.send(e.shiftKey ? '\x1b[Z' : '\t'); return; }
     if (keys[e.key]) { e.preventDefault(); TCTerm.send(keys[e.key]); }
   });
-  document.getElementById('modesw').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
   document.getElementById('themesw').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setTheme(b.dataset.t); });
 
   const api = {
@@ -68,9 +68,10 @@ window.TC = (function () {
     _term(b64) { TCTerm.data(b64); },
     _chat(line) { TCChat.event(line); },
     _exit(k) { k === 'chat' ? TCChat.exited() : TCTerm.exited(); },
-    // 메뉴(⌘T ⌘L ⌘R ⌘O ⌘= ⌘-)
-    toggleMode() { setMode(S.mode === 'chat' ? 'term' : 'chat'); },
-    toggleTheme() { setTheme(S.theme === 'night' ? 'day' : 'night'); },
+    // 메뉴(⌘L ⌘R ⌘O ⌘= ⌘-)
+    toggleMode() { },   // 맥 메뉴에 아직 남아 있어서 눌러도 아무 일 없게
+    toggleTheme() { setTheme(THEMES[(THEMES.indexOf(S.theme) + 1) % THEMES.length]); },
+    settings,
     restart() { start(); },
     async pickFolder() { const r = await call('pickFolder'); if (r && r.cwd) start(); },
     zoom,

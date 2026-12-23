@@ -1,4 +1,4 @@
-/* 창 뼈대: 배경 그림 · 오른쪽 위 스위치 · 아래 입력줄 */
+/* 창 뼈대: 배경 그림 · 오른쪽 위 스위치 · 아래 입력줄 · 설정창 */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--fg); font: 13px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif;
@@ -17,6 +17,21 @@ body.mode-chat #term, body.mode-term #chatlog { visibility: hidden; }
 .sw { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
 .sw button { border: 0; background: none; color: var(--dim); font: 11px -apple-system, sans-serif; padding: 2px 8px; cursor: pointer; }
 .sw button.on { background: var(--sel); color: var(--fg); }
+
+#settings { padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); width: min(400px, calc(100vw - 32px)); }
+#settings::backdrop { background: rgba(0,0,0,.4); }
+#settings .box { padding: 12px 16px 16px; }
+#settings header { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+#settings h3 { margin: 10px 0 6px; font-size: 12px; font-weight: normal; color: var(--dim); }
+#settings button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+#themesw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#themesw i { display: block; height: 68px; margin-bottom: 5px; border-radius: 8px; border: 2px solid var(--line); background: right bottom / cover no-repeat; }
+#themesw button { padding: 0; }
+#themesw button.on i { border-color: var(--cur); }
+#themesw button.on { font-weight: bold; }
+#themesw [data-t=night] i { background-color: #1E3B42; background-image: url(themes/night.png); }
+#themesw [data-t=day] i { background-color: #EEF0DE; background-image: url(themes/day.png); }
+#themesw [data-t=wall] i { background-image: url(themes/wall.jpg); }
 
 #bar { padding: 6px 10px 9px; border-top: 1px solid var(--line); background: var(--bg); }
 #input { width: 100%; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; max-height: 180px;

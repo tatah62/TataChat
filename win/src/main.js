@@ -16,7 +16,7 @@ if (process.env.TC_DATA) app.setPath('userData', process.env.TC_DATA);   // 시�
 
 // 화면은 tc://app/ 로 내줌 (file:// 대신): Claude 답에 섞인 HTML이 스크립트로 돌지 않게 CSP를 붙이려고
 protocol.registerSchemesAsPrivileged([{ scheme: 'tc', privileges: { standard: true, secure: true } }]);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg' };
 function serveWeb() {
   const inline = [...fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').replace(/\r\n/g, '\n').matchAll(/<script>([\s\S]*?)<\/script>/g)]
     .map(m => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`).join(' ');
@@ -95,7 +95,7 @@ class Win {
     if (i.type !== 'keyDown') return;
     if (i.key === 'F12') { this.wc.toggleDevTools(); return; }
     if (!i.control || i.shift || i.alt || i.meta) return;
-    const f = { KeyN: 'new', KeyO: 'open', KeyR: 'restart', KeyW: 'close', KeyT: 'mode', KeyL: 'theme', Equal: 'bigger', NumpadAdd: 'bigger', Minus: 'smaller', NumpadSubtract: 'smaller' }[i.code];
+    const f = { KeyN: 'new', KeyO: 'open', KeyR: 'restart', KeyW: 'close', KeyL: 'theme', Equal: 'bigger', NumpadAdd: 'bigger', Minus: 'smaller', NumpadSubtract: 'smaller' }[i.code];
     if (!f) return;
     e.preventDefault();
     if (!i.isAutoRepeat || f === 'bigger' || f === 'smaller') this.act(f);
@@ -106,8 +106,8 @@ class Win {
       case 'open': this.js('TC.pickFolder()'); break;
       case 'restart': this.js('TC.restart()'); break;
       case 'close': this.window.close(); break;
-      case 'mode': this.js('TC.toggleMode()'); break;
       case 'theme': this.js('TC.toggleTheme()'); break;
+      case 'settings': this.js('TC.settings()'); break;
       case 'bigger': this.js('TC.zoom(1)'); break;
       case 'smaller': this.js('TC.zoom(-1)'); break;
     }
@@ -116,7 +116,7 @@ class Win {
     const it = (label, key, f) => ({ label, accelerator: key, registerAccelerator: false, click: () => this.act(f) }), sep = { type: 'separator' };
     Menu.buildFromTemplate([
       it('새 창…', 'Ctrl+N', 'new'), it('이 창 폴더 바꾸기…', 'Ctrl+O', 'open'), it('새 대화', 'Ctrl+R', 'restart'), sep,
-      it('말풍선 ↔ 터미널', 'Ctrl+T', 'mode'), it('밤 ↔ 낮', 'Ctrl+L', 'theme'), it('글자 크게', 'Ctrl+=', 'bigger'), it('글자 작게', 'Ctrl+-', 'smaller'), sep,
+      it('밤 → 낮 → 바탕화면', 'Ctrl+L', 'theme'), it('글자 크게', 'Ctrl+=', 'bigger'), it('글자 작게', 'Ctrl+-', 'smaller'), it('설정…', 'Ctrl+,', 'settings'), sep,
       it('창 닫기', 'Ctrl+W', 'close'), { label: '타타챗 끝내기', click: () => app.quit() },
     ]).popup({ window: this.window, x: 6, y: BAR });
   }

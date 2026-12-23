@@ -1,5 +1,5 @@
-/* 온천 테마 두 개 — 색은 여기만. 배경 그림은 themes/ (tools/make_art.swift로 만듦)
-   밤 = 노천탕 밤 (물빛 남청), 낮 = 휴게실 낮 (다다미 초록) */
+/* 테마 세 개 — 색은 여기만. 배경 그림은 themes/ (밤·낮은 tools/make_art.swift로 만듦)
+   밤 = 노천탕 밤 (물빛 남청), 낮 = 휴게실 낮 (다다미 초록), 바탕화면(wall) = 안개 낀 숲 사진 */
 body.night {
   --bg: #1E3B42; --fg: #F6EEDC; --dim: #9DB5B8; --cur: #F0CF8A; --sel: #3B6670; --line: #2E5058;
   --me: #2F5A63; --me-fg: #F6EEDC; --ai: rgba(26,53,59,.82); --card: rgba(20,44,50,.9);
@@ -12,7 +12,17 @@ body.day {
   --black: #2E3524; --red: #B0473B; --green: #4E7A3A; --yellow: #94701F; --blue: #2F6578; --magenta: #8E4E77; --cyan: #3E7F78; --white: #B9BCA6;
   --bblack: #6B7158; --bred: #C25A4C; --bgreen: #5E8C47; --byellow: #A9832C; --bblue: #3B7890; --bmagenta: #A05F89; --bcyan: #4F948C; --bwhite: #FAFBF2;
 }
+body.wall {
+  --bg: #1F2A1F; --fg: #F0F1E4; --dim: #A9B8A6; --cur: #D9DC9A; --sel: #48604A; --line: #35452F;
+  --me: #3A5140; --me-fg: #F0F1E4; --ai: rgba(24,33,24,.82); --card: rgba(24,33,24,.9);
+  --black: #1A231A; --red: #F0968A; --green: #B2D9A0; --yellow: #E6D08C; --blue: #A6CCDC; --magenta: #DDB0CC; --cyan: #A0D6C4; --white: #DCE3D6;
+  --bblack: #8FA08C; --bred: #F6B0A6; --bgreen: #CBE8BC; --byellow: #F2E0AA; --bblue: #C2DEEA; --bmagenta: #EAC8DE; --bcyan: #BEE6D8; --bwhite: #FFFFFF;
+}
 
 /* 배경 그림: 변수(var)에 url을 담으면 WebKit이 테마 바꿀 때 그림을 안 다시 그려서 사라짐 → 테마마다 직접 적음 */
 body.night #stage { background-image: url(themes/dog.png), url(themes/night.png); background-size: 56px auto, auto 100%; }
 body.day #stage { background-image: url(themes/dog.png), url(themes/day.png); background-size: 56px auto, auto 68%; }
+/* 사진은 창을 꽉 채우고, 글자가 읽히게 어둡게 한 겹 (글자가 사진 위에 바로 놓이는 터미널은 더 진하게) */
+body.wall #stage { background-image: url(themes/dog.png), linear-gradient(rgba(20,28,20,.35), rgba(20,28,20,.35)), url(themes/wall.jpg);
+  background-size: 56px auto, auto, cover; background-position: right 18px bottom 8px, center, center; image-rendering: auto; }
+body.wall.mode-term #stage { background-image: url(themes/dog.png), linear-gradient(rgba(20,28,20,.6), rgba(20,28,20,.6)), url(themes/wall.jpg); }

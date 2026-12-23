@@ -11,11 +11,19 @@
     <div id="chatlog"></div>
     <div id="term"></div>
     <div id="pills">
-      <span class="sw" id="modesw"><button data-m="chat" title="⌘T">말풍선</button><button data-m="term" title="⌘T">터미널</button></span>
-      <span class="sw" id="themesw"><button data-t="night" title="⌘L">밤</button><button data-t="day" title="⌘L">낮</button></span>
+      <span class="sw"><button id="setbtn" title="설정 (⌘,)" aria-label="설정">⚙</button></span>
     </div>
   </main>
   <footer id="bar"><textarea id="input" rows="1" spellcheck="false"></textarea></footer>
+  <dialog id="settings" aria-label="설정"><div class="box">
+    <header><b>설정</b><button id="setclose" aria-label="닫기">✕</button></header>
+    <h3>배경</h3>
+    <div id="themesw">
+      <button data-t="night"><i></i>밤</button>
+      <button data-t="day"><i></i>낮</button>
+      <button data-t="wall"><i></i>바탕화면</button>
+    </div>
+  </div></dialog>
   <script src="marked.min.js"></script>
   <script src="xterm/xterm.js"></script>
   <script src="xterm/addon-fit.js"></script>

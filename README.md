@@ -1,12 +1,11 @@
 # 타타챗 (TataChat)
 
-Claude Code를 터미널처럼 쓰는 가벼운 맥 앱. 왈리미 온천 배경.
+Claude Code를 말풍선으로 쓰는 가벼운 앱 (맥·윈도우). 왈리미 온천 배경.
 
 - 창 하나 = 폴더 하나 = Claude 하나
-- **말풍선** ↔ **터미널** (⌘T): 하던 대화를 그대로 이어서 다른 모양으로
-- **밤**(노천탕) ↔ **낮**(휴게실, 다다미 초록) (⌘L)
+- 배경은 설정창(⚙ 또는 ⌘,)에서: **밤**(노천탕) · **낮**(휴게실, 다다미 초록) · **바탕화면**(안개 낀 숲). ⌘L로도 바뀜
 - ⌘N 새 창(폴더 고르기) · ⌘O 이 창 폴더 바꾸기 · ⌘R 새 대화 · ⌘= / ⌘- 글자 크기
-- 글은 아래 입력줄에 침 (한글 조합 때문에). 터미널 모드에서 입력줄이 비어 있으면 ↑↓ Esc Tab Enter는 Claude로 바로 감
+- 글은 아래 입력줄에 침 (한글 조합 때문에).
 
 ## 설치
 ```
@@ -19,10 +18,9 @@ zsh tools/build.sh        # → /Applications/타타챗.app
 cd win
 npm install
 npm start          # 바로 켜 보기
-npm run dist       # → win/dist/TataChat-0.1.0-win-setup.exe
+npm run dist       # → win/dist/TataChat-0.2.0-win-setup.exe
 ```
-- ⌘ 대신 **Ctrl** (Ctrl+T, Ctrl+L, Ctrl+N…). 메뉴는 왼쪽 위 ☰
-- 터미널 모드에서 Claude의 Ctrl+글자가 앱 단축키와 겹치면 **Ctrl+Shift+글자** (예: Ctrl+Shift+O → Claude의 Ctrl+O)
+- ⌘ 대신 **Ctrl** (Ctrl+L, Ctrl+N…). 메뉴는 왼쪽 위 ☰
 - `npm start`에서 electron이 없다고 하면 `node node_modules/electron/install.js`
 
 | 파일 | 하는 일 |
@@ -40,10 +38,14 @@ npm run dist       # → win/dist/TataChat-0.1.0-win-setup.exe
 | `web/app.js` | 모드·테마 바꾸기, 입력줄 |
 | `web/term.js` | xterm 화면 |
 | `web/chat.js` + `chat.css` | 말풍선 그리기, "해도 돼?" 버튼 |
-| `web/theme.css` + `theme.js` | 두 테마 색 (여기만 고치면 됨) |
+| `web/theme.css` + `theme.js` | 세 테마 색 (여기만 고치면 됨) |
 | `tools/make_art.swift` | 배경 그림·아이콘 (assets/onsen.png에서 방을 잘라 같은 톤으로) |
 
 타타뷰(Tataview_Owner)의 Claude 칸 코드(Chat.swift, Terminal.swift, chat.js, pty.c, xterm)를 떼어 와서 줄임.
 시험용: `TC_DEBUG=1`(오가는 명령 찍기), `TC_EVAL="JS"`(3초 뒤 실행)
+
+컴퓨터 배경화면으로 쓸 숲 그림: [assets/wallpaper/forest_16x9.png](assets/wallpaper/forest_16x9.png) (1952x1098)
+
+바뀐 것: [docs/바뀐_것.md](docs/바뀐_것.md)
 
 만든 과정(시안·구조·헤맨 것): [docs/만든_과정.md](docs/만든_과정.md)
