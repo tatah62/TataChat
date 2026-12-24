@@ -1,4 +1,4 @@
-// 배경 그림 · 아이콘 만들기: swift tools/make_art.swift  (레포 맨 위에서)
+// 배경 그림 만들기: swift tools/make_art.swift  (레포 맨 위에서). 아이콘은 make_icon.swift
 // assets/onsen.png(왈리미 온천 도트)에서 방 하나를 잘라 배경색이랑 같은 톤 두 가지 색으로만 다시 칠함 → 글자가 잘 보이게
 // 왼쪽·위 가장자리는 투명하게 스르륵 → 창 크기가 바뀌어도 배경색 위에 자연스럽게 놓임
 import AppKit
@@ -38,15 +38,4 @@ save(room(src, crop: CGRect(x: 0, y: 0, width: 145, height: 110), scale: 5, dark
 let month = Calendar.current.component(.month, from: Date())
 let dog = load(month == 12 ? "assets/dog_santa.png" : "assets/dog.png")
 let dc = ctx(dog.width, dog.height); dc.draw(dog, in: CGRect(x: 0, y: 0, width: dog.width, height: dog.height)); save(dc.makeImage()!, "web/themes/dog.png")
-
-// 앱 아이콘: 노천탕 밤 바탕에 깜찍이
-let S = 1024, ic = ctx(S, S)
-let path = CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 185, cornerHeight: 185, transform: nil)
-ic.addPath(path); ic.clip()
-let bg = rgb("#1E3B42"); ic.setFillColor(CGColor(srgbRed: bg.0, green: bg.1, blue: bg.2, alpha: 1)); ic.fill(CGRect(x: 0, y: 0, width: S, height: S))
-let pool = duo(src.cropping(to: CGRect(x: 262, y: 0, width: 122, height: 90))!, "#1A353B", "#4A7A84")
-ic.draw(pool, in: CGRect(x: 100, y: 100, width: 824, height: 608))
-let face = load("assets/dog.png")
-ic.draw(face, in: CGRect(x: 232, y: 190, width: 560, height: 560))
-save(ic.makeImage()!, "assets/icon_1024.png")
-print("그림 만듦: web/themes/night.png day.png dog.png, assets/icon_1024.png")
+print("그림 만듦: web/themes/night.png day.png dog.png")

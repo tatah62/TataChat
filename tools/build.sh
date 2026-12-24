@@ -3,7 +3,7 @@
 set -e; cd "$(dirname "$0")/.."
 VER=$(cat VERSION); OUT=build; APP="$OUT/TataChat.app"
 mkdir -p $OUT web/themes
-swift tools/make_art.swift
+swift tools/make_art.swift; swift tools/make_icon.swift
 I=$OUT/AppIcon.iconset; rm -rf $I; mkdir -p $I
 for s in 16 32 128 256 512; do
   sips -z $s $s assets/icon_1024.png --out $I/icon_${s}x${s}.png >/dev/null
