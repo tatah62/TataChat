@@ -17,12 +17,15 @@ final class Win: NSObject, NSWindowDelegate {
     var cwd: String
     let term = Term(), chat = Chat()
     private let relay = Relay()
+    private let links: Links
 
     init(cwd: String) {
         self.cwd = cwd
         let cfg = WKWebViewConfiguration()
         cfg.userContentController.add(relay, name: "tc")
         cfg.preferences.setValue(true, forKey: "developerExtrasEnabled")
+        let dir = Bundle.main.resourceURL!.appendingPathComponent("web")
+        links = Links(home: dir.appendingPathComponent("index.html"))
         web = DropWeb(frame: .zero, configuration: cfg)
         web.setValue(false, forKey: "drawsBackground")
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 560),
@@ -40,8 +43,8 @@ final class Win: NSObject, NSWindowDelegate {
         chat.onExit = { [weak self] in self?.js("TC._exit('chat')") }
         web.onDrag = { [weak self] on in self?.js("Attach.drag(\(on))") }
         web.onFiles = { [weak self] p in self?.js("Attach.addPaths(\(Win.json(p)));TC.focus()"); self?.window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
-        let dir = Bundle.main.resourceURL!.appendingPathComponent("web")
-        web.loadFileURL(dir.appendingPathComponent("index.html"), allowingReadAccessTo: dir)
+        web.navigationDelegate = links; web.uiDelegate = links
+        web.loadFileURL(links.home, allowingReadAccessTo: dir)
         retitle()
         if let k = NSApp.keyWindow { window.setFrame(k.frame.offsetBy(dx: 26, dy: -26), display: false) } else { window.center() }
         window.makeKeyAndOrderFront(nil)
