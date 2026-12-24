@@ -5,33 +5,39 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="chat.css">
+<link rel="stylesheet" href="frame.css">
 </head>
-<body class="night mode-chat">
+<body class="bath mode-chat">
   <main id="stage">
     <div id="chatlog"></div>
     <div id="term"></div>
     <div id="pills">
-      <span class="sw"><button id="setbtn" title="설정 (⌘,)" aria-label="설정">⚙</button></span>
+      <span class="sw"><button id="modeltag" title="모델 (설정에서 바꾸기)"></button><button id="setbtn" title="설정 (⌘,)" aria-label="설정">⚙</button></span>
     </div>
   </main>
-  <footer id="bar"><textarea id="input" rows="1" spellcheck="false"></textarea></footer>
+  <footer id="bar"><div id="atts"></div><textarea id="input" rows="1" spellcheck="false"></textarea></footer>
   <dialog id="settings" aria-label="설정"><div class="box">
     <header><b>설정</b><button id="setclose" aria-label="닫기">✕</button></header>
-    <h3>배경</h3>
+    <h3>모델</h3>
+    <select id="model" aria-label="모델" disabled></select>
+    <h3>테마</h3>
     <div id="themesw">
-      <button data-t="night"><i></i>밤</button>
-      <button data-t="day"><i></i>낮</button>
-      <button data-t="wall"><i></i>바탕화면</button>
+      <button data-t="bath"><canvas></canvas>온천</button>
+      <button data-t="lib"><canvas></canvas>도서관</button>
+      <button data-t="office"><canvas></canvas>사무실</button>
+      <button data-t="woods"><canvas></canvas>숲속 탕</button>
     </div>
-    <h3>그림 진하기</h3>
-    <div id="picrow"><input id="pic" type="range" min="0" max="100" step="5" aria-label="그림 진하기"><span id="picval"></span></div>
   </div></dialog>
   <script src="marked.min.js"></script>
   <script src="xterm/xterm.js"></script>
   <script src="xterm/addon-fit.js"></script>
   <script src="xterm/addon-unicode11.js"></script>
   <script src="theme.js"></script>
+  <script src="attach.js"></script>
+  <script src="model.js"></script>
   <script src="chat.js"></script>
   <script src="term.js"></script>
+  <script src="sprites.js"></script>
+  <script src="band.js"></script>
   <script src="app.js"></script>
 </body></html>

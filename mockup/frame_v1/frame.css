@@ -1,0 +1,40 @@
+/* 창 둘레 틀. fA = 창틀, fB = 칠판. 한 도트 = 2px. 색: --room 벽 · --w1 나무 · --w2 진한 선 · --w3 밝은 선 */
+body.night { --room: #14282D; --w1: #7A5238; --w2: #3A2419; --w3: #A97A55; --board: #20404A; --chalk: #F6EEDC; }
+body.day   { --room: #E4E4CC; --w1: #CFA06C; --w2: #8A5F3C; --w3: #EACB9C; --board: #EEF0DE; --chalk: #2E3524; }
+body.wall  { --room: #182019; --w1: #8A5A3C; --w2: #3E261A; --w3: #C8925E; --board: #24382B; --chalk: #F0F1E4; }
+body.fA, body.fB { background: var(--room); }
+body.fA #bar, body.fB #bar { position: relative; border-top: 0; background: none; }
+body.fA #chatlog, body.fB #chatlog { padding-top: 16px; }
+#mt { flex: none; height: 28px; display: flex; align-items: center; justify-content: center; font: 600 13px -apple-system; position: relative; background: var(--bg); }
+body.fA #mt, body.fB #mt { background: none; }
+#mt i { position: absolute; left: 10px; width: 12px; height: 12px; border-radius: 50%; background: #FF5F57; box-shadow: 20px 0 #FEBC2E, 40px 0 #28C840; }
+
+/* A 창틀: 살 없는 통창 + 얇은 민무늬 테두리 + 아래 창턱. 깜찍이는 창턱에 앉음 */
+body.fA #stage { margin: 8px 18px 0; box-shadow: 0 0 0 2px var(--w2), 0 0 0 6px var(--w1), 0 0 0 8px var(--w2); }
+body.fA #bar { padding: 26px 18px 14px; }
+body.fA #bar::before { content: ""; position: absolute; left: 4px; right: 4px; top: 2px; height: 12px; background: linear-gradient(var(--w3) 0 2px, var(--w1) 2px 10px, var(--w2) 10px); }
+body.fA #input { border-color: transparent; }
+
+/* B 칠판: 도톰한 나무 테두리 + 모서리 이음 + 분필 받침 */
+body.fB #stage { margin: 10px 22px 0; box-shadow: 0 0 0 2px var(--w2), 0 0 0 4px var(--w3), 0 0 0 12px var(--w1), 0 0 0 14px var(--w2); }
+body.fB #bar { padding: 38px 22px 14px; }
+body.fB #bar::before { content: ""; position: absolute; left: 34px; right: 34px; top: 12px; height: 14px; background: linear-gradient(var(--w3) 0 2px, var(--w1) 2px 12px, var(--w2) 12px); }
+body.fB #bar::after { content: ""; position: absolute; left: 60px; top: 4px; width: 190px; height: 8px; image-rendering: pixelated;
+  background: linear-gradient(#FBF7EA,#FBF7EA) 0 4px/26px 4px, linear-gradient(#F2C6CF,#F2C6CF) 34px 4px/20px 4px, linear-gradient(#F3DC8C,#F3DC8C) 62px 4px/24px 4px, linear-gradient(#5B6B73,#5B6B73) 110px 0/40px 4px, linear-gradient(#E9E2CF,#E9E2CF) 110px 4px/40px 4px; background-repeat: no-repeat; }
+body.fB.day #bar::after { filter: saturate(1.4) brightness(.9); }
+body.fB #input { border-color: transparent; }
+/* 칠판은 답 말풍선을 없애고 분필 글씨처럼 바로 씀, 내 말은 분필 테두리만 */
+body.fB .c-ai .bub { background: none; border-color: transparent; backdrop-filter: none; padding-left: 2px; }
+body.fB .c-me { background: none; border: 2px solid color-mix(in srgb, var(--chalk) 55%, transparent); color: var(--chalk); border-radius: 4px; }
+body.fB #stage { background-color: var(--board); }
+body.fB.wall #stage::before { background: url(themes/dog.png) right 18px bottom 0 / 56px auto no-repeat, linear-gradient(90deg, color-mix(in srgb, var(--board) 88%, transparent), color-mix(in srgb, var(--board) 50%, transparent)); }
+
+/* 깜찍이 발이 틀에 닿게 */
+body.fA #stage, body.fB #stage { background-position: right 18px bottom 0, right bottom; }
+body.fA.wall #stage, body.fB.wall #stage { background-position: right 18px bottom 0, center, center; }
+body.fA #stage::before { background-position: right 18px bottom 0, 0 0; }
+body.fB:not(.wall) #stage::before { background: url(themes/dog.png) right 18px bottom 0 / 56px auto no-repeat, color-mix(in srgb, var(--board) 45%, transparent); }
+body.fA #chatlog, body.fB #chatlog { padding-top: 38px; }
+body.fA #stage { background-color: var(--bg); }
+body.fB #bar::after { top: 0; width: 230px; height: 12px;
+  background: linear-gradient(#FBF7EA,#FBF7EA) 0 6px/32px 6px, linear-gradient(#F2C6CF,#F2C6CF) 42px 6px/24px 6px, linear-gradient(#F3DC8C,#F3DC8C) 76px 6px/28px 6px, linear-gradient(#5B6B73,#5B6B73) 130px 0/48px 6px, linear-gradient(#E9E2CF,#E9E2CF) 130px 6px/48px 6px; background-repeat: no-repeat; }

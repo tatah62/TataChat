@@ -38,3 +38,20 @@ button { font: inherit; }
 .dots { display: inline-flex; gap: 3px; margin-right: 6px; } .dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--cur); animation: bl 1.2s infinite; }
 .dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
 @keyframes bl { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+/* 질문 카드 */
+.c-perm.ask .q small { font-weight: normal; color: var(--dim); }
+.c-perm.ask .opts { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.c-perm.ask .opts button { text-align: left; padding: 5px 10px; }
+.c-perm.ask .opts button b { font-weight: 600; } .c-perm.ask .opts button small { display: block; opacity: .75; }
+.c-perm.ask input { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; padding: 5px 10px; outline: none; }
+.c-perm.ask input:focus { border-color: var(--cur); }
+.c-perm.ask [data-send] { padding: 4px 16px; } .c-perm button:disabled { cursor: default; } .c-perm [data-send]:disabled, .c-perm.done button:not(.pri) { opacity: .45; }
+
+/* 내 말풍선 속 그림·파일 */
+.c-me .pics { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin: 2px 0 4px; }
+.c-me .pics img { max-width: 220px; max-height: 160px; border-radius: 8px; }
+.c-me .pics span { background: var(--card); color: var(--fg); border-radius: 6px; padding: 2px 8px; font-size: .9em; }
+
+/* 내 말풍선은 답이랑 밝기가 반대라 코드·링크 색을 따로 */
+#chatlog .c-me code, #chatlog .c-me pre { background: color-mix(in srgb, currentColor 13%, transparent); border-color: transparent; } #chatlog .c-me pre code { background: none; } #chatlog .c-me a { color: inherit; }

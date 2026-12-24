@@ -7,7 +7,7 @@ window.TCChat = (function () {
   const base = p => String(p || '').split(/[\\/]/).pop();
   const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
   const md = s => { try { return marked.parse(s || ''); } catch (e) { return `<p>${esc(s)}</p>`; } };
-  let typing = null, running = false, busy = false, sid = null, turn = null, curMsg = null;
+  let typing = null, running = false, busy = false, stopped = false, sid = null, turn = null, curMsg = null;
   const streamed = new Set(), tools = new Map(), always = new Set(), edits = new Map();
 
   const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
@@ -30,20 +30,22 @@ window.TCChat = (function () {
     }
     const r = await TC.call('chatStart', { resume: resume || '' });
     running = !!(r && r.ok);
-    if (!running) note('Claude를 시작할 수 없어. 터미널에서 claude가 되는지 확인해줘.');
+    if (!running) note('Claude를 시작할 수 없어. 터미널에서 claude가 되는지 확인해줘.'); else Model.begin();
   }
-  function send(text) {
-    if (!text.trim()) return;
-    if (!running) { note('Claude가 꺼져 있어. ⌘R 누르면 새로 시작해.'); return; }
-    add(`<div class="c-me">${md(text)}</div>`);
+  function ready() { if (!running) note('Claude가 꺼져 있어. ⌘R 누르면 새로 시작해.'); return running; }
+  function send(text, atts = []) {
+    if (!text.trim() && !atts.length) return;
+    if (!ready()) return;
+    const pics = atts.map(x => x.url ? `<img src="${x.url}" alt="${esc(x.name)}">` : `<span>${esc(x.name)}</span>`).join('');
+    add(`<div class="c-me">${pics ? `<div class="pics">${pics}</div>` : ''}${text.trim() ? md(text) : ''}</div>`);
     log.scrollTop = log.scrollHeight;
-    TC.call('chatWrite', { line: JSON.stringify({ type: 'user', message: { role: 'user', content: text } }) });
-    busy = true; turn = null; setTyping('생각 중…');
+    TC.call('chatWrite', { line: JSON.stringify({ type: 'user', message: { role: 'user', content: Attach.content(text, atts) } }) });
+    busy = true; stopped = false; turn = null; setTyping('생각 중…');
   }
   function interrupt() {
     if (!busy) return false;
     TC.call('chatWrite', { line: JSON.stringify({ type: 'control_request', request_id: 'int' + Date.now(), request: { subtype: 'interrupt' } }) });
-    setTyping('멈추는 중…'); return true;
+    stopped = true; setTyping('멈추는 중…'); return true;
   }
 
   // ---------- Claude 답 말풍선 ----------
@@ -114,6 +116,44 @@ window.TCChat = (function () {
     l.classList.remove('run'); l.classList.add(err ? 'err' : 'ok');
   }
 
+  // ---------- 알림 (창을 보고 있으면 앱이 안 띄움) ----------
+  const notify = (title, body) => TC.call('notify', { title, body: clip(String(body || '').replace(/[*_`#>]+/g, ''), 140) });
+
+  // ---------- 질문 카드: 하나/여러 개 고르기 + 직접 쓰기 ----------
+  //   하나만 고르는 질문뿐이면 누르자마자 보내고, 여러 개 고르기나 직접 쓴 글이 있으면 "보내기"로
+  function askCard(d, i, done) {
+    const qs = i.questions, picked = qs.map(() => new Set()), quick = qs.every(q => !q.multiSelect);
+    d.classList.add('ask');
+    d.innerHTML = qs.map((q, k) => `<div class="q">${esc(q.question)}${q.multiSelect ? ' <small>여러 개 돼</small>' : ''}</div>
+      <div class="opts" data-k="${k}">${(q.options || []).map((o, j) => `<button data-j="${j}" aria-pressed="false"><b>${esc(o.label)}</b>${o.description ? `<small>${esc(o.description)}</small>` : ''}</button>`).join('')}
+      <input data-k="${k}" placeholder="직접 쓰기"></div>`).join('') + '<div class="b"><button class="pri" data-send disabled>보내기</button></div>';
+    const ins = [...d.querySelectorAll('input')], go = d.querySelector('[data-send]');
+    const answer = k => [...[...picked[k]].sort((a, b) => a - b).map(j => qs[k].options[j].label), ins[k].value.trim()].filter(Boolean).join(', ');
+    const full = () => qs.every((q, k) => answer(k));
+    function paint() {
+      d.querySelectorAll('[data-j]').forEach(b => { const on = picked[+b.parentElement.dataset.k].has(+b.dataset.j); b.classList.toggle('pri', on); b.setAttribute('aria-pressed', on); });
+      go.disabled = !full();
+    }
+    function send() {
+      if (d.classList.contains('done') || !full()) return;
+      d.classList.add('done'); d.querySelectorAll('button, input').forEach(x => { x.disabled = true; });
+      ins.forEach(x => { if (!x.value.trim()) x.remove(); }); go.parentElement.remove();
+      done(Object.fromEntries(qs.map((q, k) => [q.question, answer(k)]))); TC.focus();
+    }
+    d.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b === go) { send(); return; }
+      const k = +b.parentElement.dataset.k, j = +b.dataset.j, p = picked[k], had = p.has(j);
+      if (!qs[k].multiSelect) { p.clear(); ins[k].value = ''; }
+      had ? p.delete(j) : p.add(j);
+      paint(); if (quick && !had) send();
+    });
+    ins.forEach((x, k) => {
+      x.addEventListener('input', () => { if (!qs[k].multiSelect && x.value.trim()) picked[k].clear(); paint(); });
+      x.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } });
+    });
+  }
+
   // ---------- "이거 해도 돼?" ----------
   function permCard(req) {
     const r = req.request, name = r.tool_name, i = r.input || {};
@@ -124,21 +164,15 @@ window.TCChat = (function () {
     const t = ensureTurn();
     const d = document.createElement('div'); d.className = 'c-perm';
     if (name === 'AskUserQuestion' && Array.isArray(i.questions)) {
-      const answers = {};
-      d.innerHTML = i.questions.map((q, k) => `<div class="q">${esc(q.question)}</div><div class="b" data-k="${k}">${(q.options || []).map((o, j) => `<button data-j="${j}" title="${esc(o.description || '')}">${esc(o.label)}</button>`).join('')}</div>`).join('');
-      d.addEventListener('click', e => {
-        const btn = e.target.closest('button[data-j]'); if (!btn || d.classList.contains('done')) return;
-        const k = +btn.parentElement.dataset.k, q = i.questions[k];
-        answers[q.question] = q.options[+btn.dataset.j].label;
-        btn.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('pri', x === btn));
-        if (Object.keys(answers).length === i.questions.length) { d.classList.add('done'); reply(true, { ...i, answers }); setTyping('작업 중…'); }
-      });
+      askCard(d, i, answers => { reply(true, { ...i, answers }); setTyping('작업 중…'); });
+      notify('물어볼 게 있대', i.questions.map(q => q.question).join(' / '));
     } else {
       const isCmd = name === 'Bash' || name === 'PowerShell';   // PowerShell = 윈도우에서 명령 실행
       const what = /^(Edit|MultiEdit|Write|NotebookEdit)$/.test(name) ? `${base(i.file_path || i.notebook_path)} 고쳐도 돼?`
         : isCmd ? '이 명령 실행해도 돼?' : `${name} 써도 돼?`;
       const detail = isCmd ? (i.command || '') : i.file_path || i.url || i.query || i.pattern || '';
       const u = edits.get(r.tool_use_id); if (u) edits.delete(r.tool_use_id);
+      notify('허용을 기다려', what + (isCmd ? ' ' + (i.description || i.command || '') : ''));
       d.innerHTML = `<div class="q">${esc(what)}</div>${u ? `<div class="c-diff in"><div class="bd">${diffBody(u).html}</div></div>` : detail ? `<div class="d">${esc(clip(detail, 300))}</div>` : ''}` +
         `<div class="b"><button class="pri" data-a="y">허용</button><button data-a="all">이번 대화 동안 계속 허용</button><button data-a="n">안 돼</button></div>`;
       d.addEventListener('click', e => {
@@ -158,6 +192,7 @@ window.TCChat = (function () {
   function event(o) {
     if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { return; } }
     const ty = o.type;
+    if (ty === 'control_response') { Model.reply(o.response || {}); return; }
     if (ty === 'system') { if (o.subtype === 'init') sid = o.session_id; return; }
     if (ty === 'stream_event') {
       const ev = o.event || {};
@@ -191,7 +226,8 @@ window.TCChat = (function () {
       busy = false; setTyping('');
       if (turn && turn.n) { const sec = Math.round((Date.now() - turn.t0) / 1000); turn.el.querySelectorAll('.c-steps summary').forEach(x => { if (!/·/.test(x.textContent)) x.textContent += ` · ${sec}초`; }); }
       if (o.is_error || (o.subtype && o.subtype !== 'success')) note('중간에 멈췄어' + (o.result ? ': ' + clip(o.result, 200) : ''));
-      turn = null;
+      if (!stopped) notify(o.is_error ? '중간에 멈췄어' : '답 왔어', o.result);
+      stopped = false; turn = null;
     }
   }
   function replay(lines) {
@@ -216,5 +252,5 @@ window.TCChat = (function () {
   function exited() { if (running) { running = false; busy = false; setTyping(''); note('Claude가 끝났어. ⌘R 누르면 새로 시작해.'); } }
   log.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o && o.dataset.open) TC.call('openPath', { path: o.dataset.open }); });
 
-  return { start, send, interrupt, event, exited, isBusy: () => busy, sessionId: () => sid };
+  return { start, ready, note, send, interrupt, event, exited, isBusy: () => busy, sessionId: () => sid };
 })();

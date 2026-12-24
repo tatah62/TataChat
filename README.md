@@ -3,7 +3,7 @@
 Claude Code를 말풍선으로 쓰는 가벼운 앱 (맥·윈도우). 왈리미 온천 배경.
 
 - 창 하나 = 폴더 하나 = Claude 하나
-- 배경은 설정창(⚙ 또는 ⌘,)에서: **밤**(노천탕) · **낮**(휴게실, 다다미 초록) · **바탕화면**(안개 낀 숲). ⌘L로도 바뀜
+- 테마는 설정창(⚙ 또는 ⌘,)에서: **온천** · **도서관** · **사무실** · **숲속 탕**. ⌘L로도 바뀜. 창턱 위에서 왈리미 손님들이 움직임
 - ⌘N 새 창(폴더 고르기) · ⌘O 이 창 폴더 바꾸기 · ⌘R 새 대화 · ⌘= / ⌘- 글자 크기
 - 글은 아래 입력줄에 침 (한글 조합 때문에).
 
@@ -38,6 +38,11 @@ npm run dist       # → win/dist/TataChat-0.2.1-win-setup.exe
 | `web/app.js` | 모드·테마 바꾸기, 입력줄 |
 | `web/term.js` | xterm 화면 |
 | `web/chat.js` + `chat.css` | 말풍선 그리기, "해도 돼?" 버튼 |
+| `web/attach.js` + `app/Attach.swift` | 그림·파일 붙이기 (붙여넣기, 끌어다 놓기) |
+| `app/Notify.swift` | 알림 (답 끝, 허용, 질문) |
+| `web/model.js` | 모델 고르기 |
+| `web/frame.css` | 창틀 |
+| `web/band.js` (+ `sprites.js`) | 창턱 위 움직이는 애들 (손님 그림은 왈리미 것 복사) |
 | `web/theme.css` + `theme.js` | 세 테마 색 (여기만 고치면 됨) |
 | `tools/make_art.swift` | 배경 그림·아이콘 (assets/onsen.png에서 방을 잘라 같은 톤으로) |
 

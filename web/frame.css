@@ -1,0 +1,10 @@
+/* 창틀: 살 없는 통창 + 얇은 민무늬 테두리 + 아래 창턱. 창턱 위 애들은 band.js. 색은 theme.css */
+body { background: var(--room); }
+body { --band: 90px; } body.woods { --band: 138px; }   /* 애들 띠 높이. 말풍선은 이 위까지만 내려옴 */
+#stage { margin: 8px 18px 0; background: var(--bg); box-shadow: 0 0 0 2px var(--w2), 0 0 0 6px var(--w1), 0 0 0 8px var(--w2); }
+#band { position: absolute; left: 0; bottom: 0; image-rendering: pixelated; pointer-events: none; max-width: 100%; object-fit: cover; object-position: left; }
+#chatlog, #term { bottom: var(--band); }
+#bar { position: relative; padding: 26px 18px 14px; }
+#bar::before { content: ""; position: absolute; left: 4px; right: 4px; top: 2px; height: 12px; background: linear-gradient(var(--w3) 0 2px, var(--w1) 2px 10px, var(--w2) 10px); }
+#input { border-color: transparent; }
+@media (max-height: 400px) { #band { display: none; } #chatlog, #term { bottom: 0; } }   /* 창이 낮으면 글이 먼저 */

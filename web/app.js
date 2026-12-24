@@ -3,7 +3,7 @@ window.TC = (function () {
   let n = 0; const wait = new Map();
   const call = (cmd, args) => new Promise(res => { const id = ++n; wait.set(id, res); webkit.messageHandlers.tc.postMessage({ id, cmd, args: args || {} }); });
   const body = document.body, input = document.getElementById('input');
-  const S = { mode: 'chat', theme: localStorage.theme || 'night', fs: +localStorage.fs || 13 };
+  const S = { mode: 'chat', theme: localStorage.theme, fs: +localStorage.fs || 13 };
   let talked = false;   // 이 창에서 말을 했나 (했으면 모드를 바꿔도 같은 대화를 이어감)
 
   // ---------- 모드: 말풍선만 씀 (터미널 모드는 화면에서 뺌, 코드는 남겨 둠) ----------
@@ -15,22 +15,14 @@ window.TC = (function () {
   function start() { talked = false; S.mode === 'term' ? TCTerm.start('') : TCChat.start(); focus(); }
 
   // ---------- 테마 · 글자 크기 ----------
-  const THEMES = ['night', 'day', 'wall'];   // ⌘L 누르면 이 순서로
-  // 그림 진하기(0~100): 배경마다 따로 기억. 숲 사진은 말풍선이 묻혀서 처음부터 연하게
-  const PIC = { night: 100, day: 100, wall: 55 };
-  const pic = document.getElementById('pic');
-  function paintPic() {
-    const v = +(localStorage['pic_' + S.theme] ?? PIC[S.theme]);
-    pic.value = v; document.getElementById('picval').textContent = v + '%';
-    body.style.setProperty('--veil', (100 - v) + '%');
-  }
-  pic.addEventListener('input', () => { localStorage['pic_' + S.theme] = pic.value; paintPic(); });
+  const THEMES = ['bath', 'lib', 'office', 'woods'];   // ⌘L 누르면 이 순서로 (온천 · 도서관 · 사무실 · 숲속 탕)
+  if (!THEMES.includes(S.theme)) S.theme = { day: 'office', wall: 'woods' }[S.theme] || 'bath';   // 예전 이름에서 옮기기
   function setTheme(t) {
     S.theme = localStorage.theme = t;
     THEMES.forEach(k => body.classList.toggle(k, k === t));
     document.querySelectorAll('#themesw button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-    paintPic(); TCTerm.retheme();
-    call('theme', { bg: Theme.v('--bg'), dark: t === 'day' ? '0' : '1' });
+    Band.draw(); TCTerm.retheme();
+    call('theme', { bg: Theme.v('--room'), dark: /office|woods/.test(t) ? '0' : '1' });
   }
   function zoom(d) {
     S.fs = localStorage.fs = Math.max(10, Math.min(22, S.fs + d));
@@ -41,6 +33,7 @@ window.TC = (function () {
   const dlg = document.getElementById('settings');
   const settings = () => { dlg.open ? dlg.close() : dlg.showModal(); };
   document.getElementById('setbtn').addEventListener('click', settings);
+  document.getElementById('modeltag').addEventListener('click', settings);
   document.getElementById('setclose').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // 바깥을 누르면 닫힘
   dlg.addEventListener('close', () => focus());
@@ -49,13 +42,20 @@ window.TC = (function () {
   // ---------- 입력줄 (한글 조합이 깨지지 않게 여기로만 침) ----------
   function autosize() { input.style.height = 'auto'; input.style.height = Math.min(180, input.scrollHeight + 2) + 'px'; }
   function focus() { setTimeout(() => input.focus(), 0); }
+  async function submit() {
+    const t = input.value;
+    if (!TCChat.ready()) return;   // 꺼져 있으면 쓴 글을 안 지움
+    input.value = ''; autosize();
+    await Attach.settle();
+    if (t.trim() || Attach.any()) { TCChat.send(t, Attach.take()); talked = true; }
+  }
   input.addEventListener('input', autosize);
   input.addEventListener('keydown', e => {
     if (e.isComposing || e.keyCode === 229) return;
     const t = input.value, empty = t === '';
     if (e.key === 'Enter' && !e.shiftKey && !e.altKey) {
       e.preventDefault();
-      if (S.mode === 'chat') { if (t.trim()) { TCChat.send(t); talked = true; input.value = ''; autosize(); } return; }
+      if (S.mode === 'chat') { submit(); return; }
       if (empty) { TCTerm.send('\r'); return; }
       TCTerm.deliver(t); talked = true; input.value = ''; autosize(); return;
     }
