@@ -24,9 +24,9 @@ final class Chat {
         buf = Data()
         o.fileHandleForReading.readabilityHandler = { [weak self] h in
             let d = h.availableData
+            if d.isEmpty { h.readabilityHandler = nil; return }   // Claude가 끝남: 여기서 바로 멈춰야 창 닫은 뒤에 헛돌지 않음
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                if d.isEmpty { o.fileHandleForReading.readabilityHandler = nil; return }
                 self.buf.append(d)
                 while let nl = self.buf.firstIndex(of: 0x0A) {
                     let line = self.buf[self.buf.startIndex..<nl]; self.buf.removeSubrange(self.buf.startIndex...nl)
