@@ -53,7 +53,9 @@ final class Chat {
     /// → 모드를 바꿀 때 같은 대화를 이어감
     static func history(cwd: String, sid: String?, maxLines: Int = 400) -> [String: Any]? {
         let fm = FileManager.default
-        let enc = String(cwd.precomposedStringWithCanonicalMapping.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) && $0.isASCII ? Character($0) : "-" })
+        // 바로가기(심볼릭 링크) 폴더면 Claude는 진짜 경로로 적음
+        let real = realpath(cwd, nil).map { p -> String in defer { free(p) }; return String(cString: p) } ?? cwd
+        let enc = String(real.precomposedStringWithCanonicalMapping.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) && $0.isASCII ? Character($0) : "-" })
         let dir = fm.homeDirectoryForCurrentUser.appendingPathComponent(".claude/projects").appendingPathComponent(enc)
         var file: URL?
         if let s = sid, !s.isEmpty {

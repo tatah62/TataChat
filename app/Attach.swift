@@ -23,6 +23,8 @@ final class DropWeb: WKWebView {
     var onDrag: ((Bool) -> Void)?
     var onFiles: (([String]) -> Void)?
     private var mine = false
+    private(set) var lastDown: NSEvent?   // 제목 줄을 잡고 창을 옮길 때 씀 (Title.swift)
+    override func mouseDown(with e: NSEvent) { lastDown = e; super.mouseDown(with: e) }
     override func draggingEntered(_ s: NSDraggingInfo) -> NSDragOperation {
         mine = !Attach.paths(s.draggingPasteboard).isEmpty
         guard mine else { return super.draggingEntered(s) }

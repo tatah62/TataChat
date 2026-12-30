@@ -34,8 +34,7 @@ let src = load("assets/onsen.png")
 // 밤 = 노천탕 (오른쪽 바깥 전체), 낮 = 휴게실 (왼쪽 위 탁구대·소파 방) 다다미 초록
 save(room(src, crop: CGRect(x: 262, y: 0, width: 119, height: 214), scale: 4, dark: "#1A353B", light: "#3B6670", fadeTop: false), "web/themes/night.png")
 save(room(src, crop: CGRect(x: 0, y: 0, width: 145, height: 110), scale: 5, dark: "#C3CB9E", light: "#F2F4E4", fadeTop: true), "web/themes/day.png")
-// 깜찍이 (12월엔 산타 모자 그림을 쓰고 싶으면 dog_santa.png로 바꾸기)
-let month = Calendar.current.component(.month, from: Date())
-let dog = load(month == 12 ? "assets/dog_santa.png" : "assets/dog.png")
+// 깜찍이
+let dog = load("assets/dog.png")
 let dc = ctx(dog.width, dog.height); dc.draw(dog, in: CGRect(x: 0, y: 0, width: dog.width, height: dog.height)); save(dc.makeImage()!, "web/themes/dog.png")
 print("그림 만듦: web/themes/night.png day.png dog.png")
