@@ -1,12 +1,16 @@
-// 창턱 위에서 노는 애들 (글자랑 안 겹치게 채팅 아래 띠). 손님 그림 = 왈리미 sprites.js 그대로, 한 도트 = 3px (tools: Wooflert/web/sprites.js 복사본이라 거기서 바뀌면 다시 복사)
-//   온천 = 탕에 둥둥 · 도서관 = 긴 책상에서 공부 · 사무실 = 자리에서 일하고 돌아다니기 · 숲속 탕 = 노천탕 뒤로 루돌프가 지나감.  t = 1초에 8번, 움직임은 96번마다 되풀이, 루돌프는 480번(1분)에 한 번
+// 입력줄 위에서 노는 애들 (글자랑 안 겹치게 채팅 아래 띠). 손님 그림 = 왈리미 sprites.js 그대로, 한 도트 = 2px (tools: Wooflert/web/sprites.js 복사본이라 거기서 바뀌면 다시 복사)
+//   온천 = 탕에 둥둥 · 도서관 = 긴 책상에서 공부 · 사무실 = 자리에서 일하고 돌아다니기 · 실내탕 = 타일 벽 앞 탕.  t = 1초에 8번, 움직임은 96번마다 되풀이
 window.Band = (function () {
-  const PX = 3, HIGH = { woods: 46 }, LOOP = 480; let H = 30;   // 띠 높이(도트). frame.css --band와 맞출 것
+  const PX = 2, LOOP = 96, H = 30;   // 띠 높이(도트). frame.css --band와 맞출 것
   const cv = document.createElement('canvas'); cv.id = 'band'; cv.setAttribute('aria-hidden', 'true'); document.getElementById('stage').append(cv);
   const main = cv.getContext('2d'); let g = main, W = 0, t = 0;
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const at = u => Math.round(W * u);
-  const INK = '#2A1A12', hat = (x, y) => { R(x + 1, y - 1, 12, 2, '#FFFFFF'); R(x + 3, y - 4, 8, 3, '#C8423A'); R(x + 6, y - 6, 5, 2, '#C8423A'); R(x + 11, y - 6, 2, 2, '#FFFFFF'); };
+  const INK = '#2A1A12';
+  // 깜찍이 차림 (크리스마스 지나서 산타 모자 대신): 탕 = 접은 수건 · 도서관 = 목도리 · 사무실 = 넥타이
+  const towel = (x, y, c) => { R(x + 3, y - 3, 8, 1, INK); R(x + 2, y - 2, 1, 3, INK); R(x + 11, y - 2, 1, 3, INK); R(x + 3, y - 2, 8, 3, c); R(x + 3, y - 1, 8, 1, '#FFFFFF'); };
+  const scarf = (x, y, c, d) => { R(x + 2, y + 8, 10, 2, c); R(x + 2, y + 9, 10, 1, d); R(x + 9, y + 10, 2, 3, c); R(x + 9, y + 12, 2, 1, d); };
+  const tie = (x, y, c) => { R(x + 5, y + 8, 4, 1, '#FFFFFF'); R(x + 6, y + 8, 2, 4, c); };
   const wave = (n, per, off = 0) => Math.floor(((t + off) % per) / per * n);
   const blink = off => (t + off) % 32 < 2;
   const steam = (x, y, c, off) => { const k = wave(8, 16, off); R(x + (k >> 1) % 2, y - k, 1, 2, c); if (k % 3) R(x + 3, y + 2 - k, 1, 1, c); };
@@ -19,33 +23,15 @@ window.Band = (function () {
       g.save(); g.beginPath(); g.rect(0, 0, W, wl + 1); g.clip(); draw(x, wl - 8 + b); g.restore();
       R(x - 3, wl + 1, 19, 1, w[3]); R(x + 1, wl + 2, 11, 1, w[2]); };
     for (const [id, u, off, towel] of who) soak((x, y) => guest(g, SPECIES[id], x, y, { towel, body: false, head: (off % 3 === 0) || blink(off) ? HEAD_HAPPY : HEAD_RED }), at(u), off);
-    soak((x, y) => { spr(g, blink(5) ? PK_BLINK : PK_HEAD, x, y, PK_PAL); hat(x, y); }, at(.85), 5);
+    soak((x, y) => { spr(g, blink(5) ? PK_BLINK : PK_HEAD, x, y, PK_PAL); towel(x, y, '#F2C76E'); }, at(.85), 5);
     for (const [u, o] of yuzu) { const x = at(u) + [0, 1, 2, 2, 1, 0][wave(6, 48, o)], y = Y + 5 + (o % 3) + wave(2, 24, o); R(x, y, 4, 3, '#F2C230'); R(x + 1, y - 1, 2, 1, '#3E8E4E'); R(x, y, 1, 1, '#FBE7A1'); R(x - 1, y + 3, 6, 1, w[2]); }
     for (const [u, o] of [[.3, 0], [.62, 7]]) steam(at(u), Y - 5, fog, o);
   }
-  const bath = () => pool(17, ['#5FB0B4', '#4C9A9F', '#8FCCCB', '#D3EEEA'], '#9CC0C2', [[0, .14, 3, '#FFFFFF'], [2, .48, 14, '#F7C6D0']], [[.32, 0], [.68, 4]]);
+  const bath = () => pool(17, ['#4F8A98', '#417786', '#7FB2BC', '#C4DEE2'], '#8FAAB8', [[0, .14, 3, '#FFFFFF'], [2, .48, 14, '#F7C6D0']], [[.32, 0], [.68, 4]]);
 
-  // ---------- 숲속 탕 ----------
-  let trees = null, treesW = 0;
-  function fir(q, x, y, h, c) { q.fillStyle = c; for (let j = 0; j < h; j++) { const w = Math.floor(j * .3) + (j % 4 === 3 ? 1 : 0); q.fillRect(x - w, y - h + j, w * 2 + 1, 1); } }
-  function row(y, gap, h, c, seed) { let s = seed; const r = () => (s = s * 16807 % 2147483647) / 2147483647; const out = []; for (let x = -4; x < W + 8; x += gap * (.7 + r() * .6)) out.push([Math.round(x), y, Math.round(h * (.7 + r() * .5)), c]); return out; }
-  // 루돌프: Wooflert mockup/forest_desk_v6 scene.js deer() 낮 그대로 (왼쪽을 봄)
-  function deer(x, y, mv) { const h = mv ? (t >> 1) & 1 : 0, w = h, O = '#5A3A26', B = '#B07C4E', L = '#EBD2AE', D = (i, j, a, b, c) => R(x + i, y + j - h, a, b, c);
-    for (const [i, k] of [[10, w], [14, 1 - w], [22, w], [26, 1 - w]]) { D(i, 27, 3, 10 - k + h, O); D(i + 1, 27, 1, 8 - k + h, B); }
-    D(9, 14, 20, 14, O); D(10, 15, 18, 12, B); D(28, 13, 3, 5, L); D(6, 6, 7, 16, O); D(7, 7, 5, 15, B); D(7, 16, 3, 7, L); D(0, 3, 12, 9, O); D(1, 4, 10, 7, B); D(1, 8, 4, 3, L);
-    D(-1, 6, 3, 3, '#D83A30'); D(-1, 6, 1, 1, '#FFB0A0'); D(4, 5, 2, 2, INK); D(4, 5, 1, 1, '#FFFFFF'); D(10, 1, 5, 4, O); D(11, 2, 3, 2, L);
-    for (const [i, j] of [[15, 17], [19, 16], [23, 18], [17, 21], [25, 21]]) D(i, j, 2, 1, L);
-    for (const k of [5, 9]) { D(k, -6, 1, 9, O); D(k - 2, -7, 1, 4, O); D(k - 2, -4, 3, 1, O); D(k + 2, -8, 1, 4, O); D(k, -5, 3, 1, O); } }
-  function woods() {
-    const Y = 33;
-    if (treesW !== W) { treesW = W; trees = [row(Y, 10, 23, '#BCCDB9', 23), row(Y, 26, 11, '#8FAE94', 7)]; }
-    for (const [x, y, h, c] of trees[0]) fir(g, x, y, h, c);
-    // 오른쪽에서 나와서 가운데쯤 멈춰 안을 보고 다시 감
-    const k = t - 200, stop = at(.6);
-    if (k >= 0 && k < 160) { const go = k < 60 || k >= 90, x = k < 60 ? W + 6 + (stop - W - 6) * k / 60 : k < 90 ? stop : stop + (-40 - stop) * (k - 90) / 70; deer(Math.round(x), 9, go); }
-    for (const [x, y, h, c] of trees[1]) fir(g, x, y, h, c);
-    R(0, Y - 2, W, 4, '#C8925E'); R(0, Y - 2, W, 1, '#E6BE88'); R(0, Y + 1, W, 1, '#7E5434');
-    pool(Y + 2, ['#7FC0AD', '#6BB09D', '#A9DCCB', '#E4F6EE'], '#F6FAF4', [[3, .14, 6, '#FFFFFF'], [1, .46, 8, '#BFE3D0']], [[.32, 0], [.68, 4]]);
+  // ---------- 실내탕 ----------
+  function indoor() {
+    pool(17, ['#5FB0B4', '#4C9A9F', '#8FCCCB', '#D3EEEA'], '#A9CDCE', [[3, .14, 6, '#FFFFFF'], [1, .46, 8, '#BFE3D0']], [[.32, 0], [.68, 4]]);
   }
 
   // ---------- 도서관 ----------
@@ -58,7 +44,7 @@ window.Band = (function () {
     for (const [id, u, k] of spot) { const x = at(u);
       if (k === 1) { const b = wave(2, 24); sit(id, x, D - 8 + b, { head: HEAD_HAPPY }); }   // 엎드려 자는 애
       else sit(id, x, D - 12, { head: blink(k * 9) ? HEAD_HAPPY : HEAD }); }
-    { const x = at(.87); spr(g, PK_BODY[0], x, D - 5, PK_PAL); spr(g, blink(11) ? PK_BLINK : wave(3, 96) === 1 ? PK_LOOKL : PK_HEAD, x, D - 13, PK_PAL); hat(x, D - 13); }
+    { const x = at(.87); spr(g, PK_BODY[0], x, D - 5, PK_PAL); spr(g, blink(11) ? PK_BLINK : wave(3, 96) === 1 ? PK_LOOKL : PK_HEAD, x, D - 13, PK_PAL); scarf(x, D - 13, '#D9824A', '#B5622F'); }
     R(0, D, W, 2, '#A9713F'); R(0, D, W, 1, '#C98F57'); R(0, D + 2, W, 1, '#4A2C1E'); R(0, D + 3, W, H - D - 3, '#6E4632'); for (let x = 18; x < W; x += 36) { R(x, D + 5, 28, 3, '#5D3929'); }
     const page = wave(48, 48); book(at(.13), page === 20 ? 1 : page === 21 ? 2 : 0, '#B84A3C');
     { const x = at(.47) + 14; { const z = wave(3, 24); ['z', 'z', 'z'].slice(0, z + 1).forEach((_, i) => { const a = x + i * 4, b = D - 9 - i * 3; R(a, b, 3, 1, '#DCE8DC'); R(a + 1, b + 1, 1, 1, '#DCE8DC'); R(a, b + 2, 3, 1, '#DCE8DC'); }); } }
@@ -86,19 +72,19 @@ window.Band = (function () {
     const plant = x => { R(x + 2, F - 5, 7, 5, '#5A3E2A'); R(x + 3, F - 5, 5, 4, '#D9D3C4'); for (const [a, b, h] of [[5, 13, 8], [2, 11, 3], [8, 12, 4], [1, 14, 3], [9, 15, 3]]) R(x + a, F - b, 2, h, a % 2 ? '#4E8A6A' : '#3B6E54'); };
     plant(at(.03)); desk(at(.12), 9, 4);
     { const w = walk(.4, at(.22), 0); man(4, w.x, w.go, 7, cup); }
-    { const x = at(.87); spr(g, PK_BODY[0], x, F - 5, PK_PAL); spr(g, blink(11) ? PK_BLINK : wave(3, 96) === 1 ? PK_LOOKL : PK_HEAD, x, F - 13, PK_PAL); hat(x, F - 13); }
+    { const x = at(.87); spr(g, PK_BODY[0], x, F - 5, PK_PAL); spr(g, blink(11) ? PK_BLINK : wave(3, 96) === 1 ? PK_LOOKL : PK_HEAD, x, F - 13, PK_PAL); tie(x, F - 13, '#3F6F86'); }
     plant(at(.955));
   }
 
-  const SCENE = { bath, lib, office, woods };
+  const SCENE = { bath, lib, office, indoor };
   function draw() {
     const box = cv.parentElement.clientWidth, w = Math.ceil(box / PX);
-    const k = Object.keys(SCENE).find(x => document.body.classList.contains(x)) || 'bath', h = HIGH[k] || 30;
-    if (w !== W || h !== H) { H = h; W = cv.width = w; cv.height = H; cv.style.width = w * PX + 'px'; cv.style.height = H * PX + 'px'; }
+    const k = Object.keys(SCENE).find(x => document.body.classList.contains(x)) || 'bath';
+    if (w !== W) { W = cv.width = w; cv.height = H; cv.style.width = w * PX + 'px'; cv.style.height = H * PX + 'px'; }
     g.clearRect(0, 0, W, H); SCENE[k]();
   }
   // 설정창 작은 그림: 실제 장면의 오른쪽 끝(깜찍이 쪽)
-  function thumb(c, k) { const w0 = W, t0 = t, h0 = H; H = HIGH[k] || 30; c.width = 74; c.height = H; g = c.getContext('2d'); W = 200; t = 20; g.translate(74 - W, 0); SCENE[k](); g = main; W = w0; t = t0; H = h0; }
+  function thumb(c, k) { const w0 = W, t0 = t; c.width = 74; c.height = H; g = c.getContext('2d'); W = 200; t = 20; g.translate(74 - W, 0); SCENE[k](); g = main; W = w0; t = t0; }
   document.querySelectorAll('#themesw canvas').forEach(c => thumb(c, c.parentElement.dataset.t));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   setInterval(() => { if (!document.hidden && !still.matches) { t = (t + 1) % LOOP; draw(); } }, 125);

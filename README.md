@@ -4,7 +4,7 @@ Claude Code를 말풍선으로 쓰는 가벼운 앱 (맥·윈도우). 왈리미 
 
 - 탭 하나 = 대화 하나 = Claude 하나 (폴더도 탭마다). 맥은 아직 창 하나에 대화 하나
 - 탭(윈도우): Ctrl+T 새 탭 · Ctrl+W 탭 닫기 · Ctrl+Tab / Ctrl+1~9 옮기기 · 제목은 Claude가 지어 주고, 두 번 누르거나 F2로 고침
-- 테마는 설정창(⚙ 또는 ⌘,)에서: **온천** · **도서관** · **사무실** · **숲속 탕**. ⌘L로도 바뀜. 창턱 위에서 왈리미 손님들이 움직임
+- 테마는 설정창(⚙ 또는 ⌘,)에서: **온천** · **도서관** · **사무실** · **실내탕**. ⌘L로도 바뀜. 입력줄 위에서 왈리미 손님들이 움직임
 - ⌘N 새 창(폴더 고르기) · ⌘O 이 창 폴더 바꾸기 · ⌘R 새 대화 · ⌘= / ⌘- 글자 크기
 - 글은 아래 입력줄에 침 (한글 조합 때문에).
 
@@ -19,7 +19,7 @@ zsh tools/build.sh        # → /Applications/타타챗.app
 cd win
 npm install
 npm start          # 바로 켜 보기
-npm run dist       # → win/dist/TataChat-0.3.4-win-setup.exe
+npm run dist       # → win/dist/TataChat-0.3.5-win-setup.exe
 ```
 - ⌘ 대신 **Ctrl** (Ctrl+L, Ctrl+N…). 메뉴는 왼쪽 위 ☰
 - `npm start`에서 electron이 없다고 하면 `node node_modules/electron/install.js`
@@ -43,9 +43,9 @@ npm run dist       # → win/dist/TataChat-0.3.4-win-setup.exe
 | `web/attach.js` + `app/Attach.swift` | 그림·파일 붙이기 (붙여넣기, 끌어다 놓기) |
 | `app/Notify.swift` | 알림 (답 끝, 허용, 질문) |
 | `web/model.js` | 모델 고르기 |
-| `web/frame.css` | 창틀 |
-| `web/band.js` (+ `sprites.js`) | 창턱 위 움직이는 애들 (손님 그림은 왈리미 것 복사) |
-| `web/theme.css` + `theme.js` | 세 테마 색 (여기만 고치면 됨) |
+| `web/frame.css` | 틀, 바탕 무늬(니트·타일) |
+| `web/band.js` (+ `sprites.js`) | 입력줄 위 움직이는 애들 (손님 그림은 왈리미 것 복사) |
+| `web/theme.css` + `theme.js` | 네 테마 색 (여기만 고치면 됨) |
 | `tools/make_art.swift` | 배경 그림·아이콘 (assets/onsen.png에서 방을 잘라 같은 톤으로) |
 
 타타뷰(Tataview_Owner)의 Claude 칸 코드(Chat.swift, Terminal.swift, chat.js, pty.c, xterm)를 떼어 와서 줄임.

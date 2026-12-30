@@ -24,13 +24,13 @@ body.mode-chat #term, body.mode-term #chatlog { visibility: hidden; }
 #settings button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 #themesw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 #themesw canvas { display: block; width: 100%; height: 68px; object-fit: cover; object-position: right bottom; image-rendering: pixelated; margin-bottom: 5px; border-radius: 6px; border: 2px solid var(--line); }
-#themesw [data-t=bath] canvas { background: #3E6F78; } #themesw [data-t=lib] canvas { background: #4A6E5A; } #themesw [data-t=office] canvas { background: #F2F5F5; } #themesw [data-t=woods] canvas { background: #E2EADF; }
+#themesw [data-t=bath] canvas { background: #1E2E3B; } #themesw [data-t=lib] canvas { background: #0E2A26; } #themesw [data-t=office] canvas { background: #F3F5F5; } #themesw [data-t=indoor] canvas { background: #2F6E76; }
 #themesw button { padding: 0; }
 #themesw button.on canvas { border-color: var(--cur); }
 #themesw button.on { font-weight: bold; }
 
-#input { width: 100%; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; max-height: 180px;
-  background: var(--card); color: var(--fg); font: var(--fs)/1.45 Menlo, "Apple SD Gothic Neo", monospace; outline: none; caret-color: var(--cur); }
+#input { width: 100%; resize: none; border: 1px solid var(--line); border-radius: 14px; padding: 9px 14px; max-height: 180px;
+  background: var(--card); color: var(--fg); font: var(--fs)/1.45 -apple-system, "Apple SD Gothic Neo", sans-serif; outline: none; caret-color: var(--cur); }
 #input:focus { border-color: var(--cur); }
 #input::placeholder { color: var(--dim); opacity: .8; }
 
@@ -45,10 +45,13 @@ body.dragging #stage::after { content: "여기에 놓기"; position: absolute; i
 #modeltag:empty { display: none; }
 
 /* 탭 줄 (tabs.js) */
-#tabs { display: none; } body.has-tabs #tabs { display: flex; flex: none; align-items: center; gap: 4px; padding: 0 14px 4px; }
-#tabs .ts { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; } #tabs .ts::-webkit-scrollbar { display: none; }
-.tab { display: flex; align-items: center; gap: 6px; flex: 0 1 180px; min-width: 84px; height: 26px; padding: 0 4px 0 10px; border-radius: 7px; color: var(--fg); opacity: .7; font-size: 12px; cursor: default; user-select: none; }
-.tab:hover { opacity: 1; background: color-mix(in srgb, var(--bg) 50%, transparent); } .tab.on { opacity: 1; background: var(--bg); }
+#tabs { display: none; } body.has-tabs #tabs { display: flex; flex: none; align-items: center; gap: 4px; padding: 0 18px; }
+#tabs .ts { display: flex; align-items: flex-end; gap: 2px; height: 30px; min-width: 0; overflow-x: auto; scrollbar-width: none; } #tabs .ts::-webkit-scrollbar { display: none; }
+/* 공책 인덱스처럼: 채팅 위로 튀어나온 색 종이. 고른 탭은 더 높고 채팅 바탕색. 색(--ix)은 탭마다 다름 */
+.tab { --ix: var(--i0); display: flex; align-items: center; gap: 6px; flex: 0 1 auto; width: 180px; min-width: 84px; height: 26px; padding: 3px 4px 0 10px; border-radius: 8px 8px 0 0;
+  background: linear-gradient(var(--ix) 0 3px, color-mix(in srgb, var(--ix) 20%, var(--room)) 3px); color: var(--fg); font-size: 12px; cursor: default; user-select: none; }
+.tab[data-c="1"] { --ix: var(--i1); } .tab[data-c="2"] { --ix: var(--i2); } .tab[data-c="3"] { --ix: var(--i3); } .tab[data-c="4"] { --ix: var(--i4); }
+.tab:hover { height: 28px; } .tab.on { height: 30px; font-weight: 600; background: linear-gradient(var(--ix) 0 4px, var(--bg) 4px); }
 .tab .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab input { width: 100%; border: 0; border-bottom: 1px solid var(--cur); background: none; color: inherit; font: inherit; padding: 0; outline: none; }
 #tabs button { flex: none; border: 0; background: none; color: inherit; width: 20px; height: 20px; padding: 0; border-radius: 5px; font-size: 10px; line-height: 1; cursor: pointer; }
@@ -57,4 +60,4 @@ body.dragging #stage::after { content: "여기에 놓기"; position: absolute; i
 .tab .st { display: none; flex: none; font: bold 11px/1 sans-serif; }
 .tab[data-s=busy] .st, .tab[data-s=done] .st { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--cur); } .tab[data-s=busy] .st { animation: bl 1.2s infinite; }
 .tab[data-s=done] .st { background: var(--green); }
-.tab[data-s=wait] { opacity: 1; } .tab[data-s=wait] .st { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--cur); color: var(--bg); } .tab[data-s=wait] .st::before { content: "?"; }
+.tab[data-s=wait] .st { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--cur); color: var(--bg); } .tab[data-s=wait] .st::before { content: "?"; }

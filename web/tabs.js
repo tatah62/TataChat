@@ -23,7 +23,7 @@ window.Tabs = (function () {
   function add(from, old = {}) {
     const t = { id: ++seq, title: old.title || '', named: !!old.named, resume: old.sid || '', state: '', draft: '', atts: [] };
     t.log = document.createElement('div'); t.log.className = 'log'; logs.append(t.log);
-    t.el = document.createElement('div'); t.el.className = 'tab'; t.el.setAttribute('role', 'tab');
+    t.el = document.createElement('div'); t.el.className = 'tab'; t.el.dataset.c = (t.id - 1) % 5; t.el.setAttribute('role', 'tab');
     t.el.innerHTML = '<i class="st"></i><span class="nm"></span><button class="x" aria-label="탭 닫기">✕</button>';
     t.el.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); else if (e.button === 0 && !e.target.closest('.x, input')) select(t); });
     t.el.addEventListener('auxclick', e => { if (e.button === 1) close(t); });

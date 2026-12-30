@@ -11,7 +11,7 @@ const { Term, Chat, history } = require('./claude');
 
 const WEB = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '../../web');
 const ICON = path.join(__dirname, '../res/icon.ico');
-const BAR = 32;   // 제목 막대 높이 (preload의 #wintitle과 같음)
+const BAR = 36;   // 제목 막대 높이 (preload의 #wintitle과 같음)
 if (process.env.TC_DATA) app.setPath('userData', process.env.TC_DATA);   // 시험용: 설정을 따로
 
 // 화면은 tc://app/ 로 내줌 (file:// 대신): Claude 답에 섞인 HTML이 스크립트로 돌지 않게 CSP를 붙이려고
@@ -178,6 +178,7 @@ class Win {
     switch (cmd) {
       case 'log': console.log('js:', a.m); return;
       case 'menu': this.menu(); return;
+      case 'folder': this.act('open'); return;
       case 'ready': this.title(); return;
       case 'info': return reply({ cwd, name: this.name, home: os.homedir() });
       case 'termStart': this.stopChats(); this.term.start({ cwd, cols: a.cols | 0, rows: a.rows | 0, resume: a.resume }); return reply({ ok: this.term.running });

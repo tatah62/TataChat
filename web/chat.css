@@ -12,8 +12,8 @@
 
 .c-me { align-self: flex-end; max-width: 78%; background: var(--me); color: var(--me-fg); padding: 7px 12px; border-radius: 14px 14px 4px 14px; white-space: normal; }
 .c-ai { display: flex; gap: 8px; align-items: flex-start; max-width: 88%; }
-.c-ai .av { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; flex: none; margin-top: 2px; }
-.c-ai .bub { background: var(--ai); border: 1px solid var(--line); padding: 8px 12px; border-radius: 4px 14px 14px 14px; min-width: 0; backdrop-filter: blur(2px); }
+.c-ai .av { width: 26px; height: 26px; object-fit: contain; image-rendering: pixelated; flex: none; margin-top: 2px; }
+.c-ai .bub { background: var(--ai); border: 1px solid var(--ai-line, transparent); padding: 8px 12px; border-radius: 4px 14px 14px 14px; min-width: 0; backdrop-filter: blur(2px); }
 .c-ai .bub > * + * { margin-top: 6px; }
 
 .c-steps { color: var(--dim); font-size: .9em; } .c-steps summary { cursor: pointer; }

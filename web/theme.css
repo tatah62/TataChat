@@ -1,26 +1,30 @@
-/* 테마 네 개 — 색은 여기만. 온천(bath) · 도서관(lib) · 사무실(office) · 숲속 탕(woods)
-   --bg 채팅 뒤 단색 · --room 창틀 바깥(제목 막대, 입력줄 뒤) · --w1 창틀 나무 · --w2 진한 선 · --w3 밝은 선. 움직이는 애들은 band.js */
-body.bath {
-  --bg: #3E6F78; --fg: #F6EEDC; --dim: #B9CFD1; --cur: #F0CF8A; --sel: #4F828B; --line: #55858D;
-  --me: #CBE3E0; --me-fg: #17343A; --ai: #1A3A42; --card: #1A3A42;
-  --black: #1A353B; --red: #F2958A; --green: #B5DDB0; --yellow: #F0CF8A; --blue: #A8D4E6; --magenta: #E3B0D2; --cyan: #9FDCD3; --white: #DCE6E2;
-  --bblack: #7F9EA3; --bred: #F7B0A6; --bgreen: #CDEBC8; --byellow: #F7DFA8; --bblue: #C3E3F0; --bmagenta: #EDC9E1; --bcyan: #BDEAE3; --bwhite: #FFFFFF; --room: #24474F; --w1: #7A5238; --w2: #3A2419; --w3: #A97A55;
+/* 테마 네 개 — 색은 여기만. 온천(bath) · 도서관(lib) · 사무실(office) · 실내탕(indoor). 바탕은 타타뷰 테마 색에서 가져옴
+   --bg 채팅 뒤 · --room 위 탭 줄 · --ai Claude 말풍선 · --me 내 말풍선 · --card 입력줄·카드 · --i0~4 인덱스 탭 색. 움직이는 애들은 band.js */
+body.bath {   /* 타타뷰 "겨울 밤" */
+  --bg: #1E2E3B; --room: #131F29; --fg: #E6ECF1; --dim: #B9C8D4; --cur: #A9CBD6; --sel: #34495A; --line: #3A4F60;
+  --me: #A9CBD6; --me-fg: #14222C; --ai: #3A5265; --ai-line: #5D7A8F; --card: #2A3C4A;
+  --i0: #D9C39A; --i1: #D08F7E; --i2: #9DC07A; --i3: #8EBBD6; --i4: #B79AC0;
+  --black: #1A2A30; --red: #F0998C; --green: #A9D9A0; --yellow: #E8CF8E; --blue: #A3D0E2; --magenta: #DDB0CE; --cyan: #9CD8CE; --white: #DCE6E2;
+  --bblack: #7F979C; --bred: #F6B3A8; --bgreen: #C6E8BE; --byellow: #F2DFAC; --bblue: #C1E1EE; --bmagenta: #EAC8DF; --bcyan: #BCE8E1; --bwhite: #FFFFFF;
 }
-body.office {
-  --bg: #F2F5F5; --fg: #2B343A; --dim: #6C7A82; --cur: #4F7F8E; --sel: #D5E3E6; --line: #D3DCDF;
-  --me: #CFE0E4; --me-fg: #2B343A; --ai: #FFFFFF; --card: #FFFFFF;
-  --black: #2E3524; --red: #B0473B; --green: #4E7A3A; --yellow: #94701F; --blue: #2F6578; --magenta: #8E4E77; --cyan: #3E7F78; --white: #B9BCA6;
-  --bblack: #6B7158; --bred: #C25A4C; --bgreen: #5E8C47; --byellow: #A9832C; --bblue: #3B7890; --bmagenta: #A05F89; --bcyan: #4F948C; --bwhite: #FAFBF2; --room: #DDE4E6; --w1: #C49A6E; --w2: #7E5F44; --w3: #E2C29A;
+body.lib {   /* 타타뷰 "봄 밤" */
+  --bg: #0E2A26; --room: #061A1B; --fg: #E3EDE7; --dim: #AFC8BD; --cur: #A9C9B8; --sel: #24504A; --line: #28504A;
+  --me: #A9C9B8; --me-fg: #0B2421; --ai: #25564E; --ai-line: #478074; --card: #163B36;
+  --i0: #D9C27A; --i1: #CB8A6C; --i2: #9CC47E; --i3: #7FB8C0; --i4: #B59AB8;
+  --black: #1A2A30; --red: #F0998C; --green: #A9D9A0; --yellow: #E8CF8E; --blue: #A3D0E2; --magenta: #DDB0CE; --cyan: #9CD8CE; --white: #DCE6E2;
+  --bblack: #7F979C; --bred: #F6B3A8; --bgreen: #C6E8BE; --byellow: #F2DFAC; --bblue: #C1E1EE; --bmagenta: #EAC8DF; --bcyan: #BCE8E1; --bwhite: #FFFFFF;
 }
-body.lib {
-  --bg: #4A6E5A; --fg: #F2EFE0; --dim: #BFD0C2; --cur: #E3C27C; --sel: #557A64; --line: #62866F;
-  --me: #DDE6C8; --me-fg: #1C3127; --ai: #1D3329; --card: #1D3329;
-  --black: #1A231A; --red: #F0968A; --green: #B2D9A0; --yellow: #E6D08C; --blue: #A6CCDC; --magenta: #DDB0CC; --cyan: #A0D6C4; --white: #DCE3D6;
-  --bblack: #8FA08C; --bred: #F6B0A6; --bgreen: #CBE8BC; --byellow: #F2E0AA; --bblue: #C2DEEA; --bmagenta: #EAC8DE; --bcyan: #BEE6D8; --bwhite: #FFFFFF; --room: #2A4437; --w1: #7A4E34; --w2: #38221A; --w3: #A8744C;
+body.office {   /* 왈리미 오피스: 연회색 타일 + 타타뷰 "여름 아침" */
+  --bg: #F3F5F5; --room: #DDE3E5; --fg: #222426; --dim: #63686C; --cur: #5C802B; --sel: #D7EFF6; --line: #D8DEE0;
+  --me: #CBE8F2; --me-fg: #1F2D33; --ai: #FFFFFF; --ai-line: #C3CDD1; --card: #FAFBFB;
+  --i0: #C4AF87; --i1: #CC8877; --i2: #A7B851; --i3: #7CC6DB; --i4: #A995B5;
+  --black: #2E3524; --red: #B0473B; --green: #4E7A3A; --yellow: #94701F; --blue: #2F6578; --magenta: #8E4E77; --cyan: #37756E; --white: #B9BCA6;
+  --bblack: #6B7158; --bred: #C25A4C; --bgreen: #5E8C47; --byellow: #A9832C; --bblue: #3B7890; --bmagenta: #A05F89; --bcyan: #4F948C; --bwhite: #FAFBF2;
 }
-body.woods {
-  --bg: #E2EADF; --fg: #26362B; --dim: #647566; --cur: #4E7D5C; --sel: #CBDBC8; --line: #C6D3C3;
-  --me: #A9C8AE; --me-fg: #1F3226; --ai: #FFFFFF; --card: #FFFFFF;
-  --black: #2E3524; --red: #B0473B; --green: #4E7A3A; --yellow: #94701F; --blue: #2F6578; --magenta: #8E4E77; --cyan: #3E7F78; --white: #B9BCA6;
-  --bblack: #6B7158; --bred: #C25A4C; --bgreen: #5E8C47; --byellow: #A9832C; --bblue: #3B7890; --bmagenta: #A05F89; --bcyan: #4F948C; --bwhite: #FAFBF2; --room: #C9D6C6; --w1: #A9713F; --w2: #5E3B24; --w3: #D3A06A;
+body.indoor {   /* 왈리미 실내탕: 청록 타일 */
+  --bg: #2F6E76; --room: #173F47; --fg: #F2F6F1; --dim: #C9DEDD; --cur: #F0CF8A; --sel: #2C5560; --line: #3C6670;
+  --me: #E2F1EC; --me-fg: #14343A; --ai: #12313A; --ai-line: #5A9CA3; --card: #1D424C;
+  --i0: #D9C39A; --i1: #D08F7E; --i2: #9DC07A; --i3: #8EBBD6; --i4: #B79AC0;
+  --black: #1A2A30; --red: #F0998C; --green: #A9D9A0; --yellow: #E8CF8E; --blue: #A3D0E2; --magenta: #DDB0CE; --cyan: #9CD8CE; --white: #DCE6E2;
+  --bblack: #7F979C; --bred: #F6B3A8; --bgreen: #C6E8BE; --byellow: #F2DFAC; --bblue: #C1E1EE; --bmagenta: #EAC8DF; --bcyan: #BCE8E1; --bwhite: #FFFFFF;
 }

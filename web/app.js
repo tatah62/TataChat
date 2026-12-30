@@ -9,20 +9,21 @@ window.TC = (function () {
   // ---------- 모드: 말풍선만 씀 (터미널 모드는 화면에서 뺌, 코드는 남겨 둠) ----------
   function paintMode() {
     body.classList.toggle('mode-chat', S.mode === 'chat'); body.classList.toggle('mode-term', S.mode === 'term');
-    input.placeholder = S.mode === 'chat' ? 'Claude에게 말하기 · Enter 보내기 · Shift+Enter 줄바꿈 · Esc 멈추기'
+    input.placeholder = S.mode === 'chat' ? 'Claude에게 말하기'
       : '여기에 입력 · Enter 보내기 · Shift+Enter 줄바꿈 · 빈 칸에서 ↑↓ Esc Tab 은 Claude로';
   }
+  input.title = 'Enter 보내기 · Shift+Enter 줄바꿈 · Esc 멈추기';
   function start() { talked = false; S.mode === 'term' ? TCTerm.start('') : TCChat.start(); focus(); }
 
   // ---------- 테마 · 글자 크기 ----------
-  const THEMES = ['bath', 'lib', 'office', 'woods'];   // ⌘L 누르면 이 순서로 (온천 · 도서관 · 사무실 · 숲속 탕)
-  if (!THEMES.includes(S.theme)) S.theme = { day: 'office', wall: 'woods' }[S.theme] || 'bath';   // 예전 이름에서 옮기기
+  const THEMES = ['bath', 'lib', 'office', 'indoor'];   // ⌘L 누르면 이 순서로 (온천 · 도서관 · 사무실 · 실내탕)
+  if (!THEMES.includes(S.theme)) S.theme = { day: 'office', wall: 'indoor', woods: 'indoor' }[S.theme] || 'bath';   // 예전 이름에서 옮기기
   function setTheme(t) {
     S.theme = localStorage.theme = t;
     THEMES.forEach(k => body.classList.toggle(k, k === t));
     document.querySelectorAll('#themesw button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     Band.draw(); TCTerm.retheme();
-    call('theme', { bg: Theme.v('--room'), dark: /office|woods/.test(t) ? '0' : '1' });
+    call('theme', { bg: Theme.v('--room'), dark: t === 'office' ? '0' : '1' });
   }
   function zoom(d) {
     S.fs = localStorage.fs = Math.max(10, Math.min(22, S.fs + d));

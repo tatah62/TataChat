@@ -1,10 +1,11 @@
-/* 창틀: 살 없는 통창 + 얇은 민무늬 테두리 + 아래 창턱. 창턱 위 애들은 band.js. 색은 theme.css */
-body { background: var(--room); }
-body { --band: 90px; } body.woods { --band: 138px; }   /* 애들 띠 높이. 말풍선은 이 위까지만 내려옴 */
-#stage { margin: 8px 18px 0; background: var(--bg); box-shadow: 0 0 0 2px var(--w2), 0 0 0 6px var(--w1), 0 0 0 8px var(--w2); }
+/* 틀: 창틀 없이 채팅이 창에 꽉 참. 위 = 탭 줄(--room), 아래 = 애들 띠(band.js) 바로 밑에 입력줄. 색은 theme.css */
+body { background: var(--room); --band: 60px; }   /* 애들 띠 높이 = 도트 높이 x 2. 말풍선은 이 위까지만 내려옴 */
+#stage, #bar { background: var(--bg); }
+/* 바탕 무늬: 실내탕·사무실 = 왈리미 타일 · 온천·도서관 = 니트. 말풍선은 민무늬라 떠 보임. 타일 줄은 바닥에서부터 맞춤 */
+body.indoor #stage { background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' shape-rendering='crispEdges'%3E%3Cpath fill='%2333747C' d='M24 0h24v24h-24zM96 24h24v24h-24zM48 72h24v24h-24zM0 96h24v24h-24z'/%3E%3Cpath stroke='%2328616A' stroke-width='2' d='M0 1H120M1 0V120M0 25H120M25 0V120M0 49H120M49 0V120M0 73H120M73 0V120M0 97H120M97 0V120'/%3E%3C/svg%3E") 0 100%; }
+body.office #stage { background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' shape-rendering='crispEdges'%3E%3Cpath fill='%23EDF1F1' d='M24 0h24v24h-24zM96 24h24v24h-24zM48 72h24v24h-24zM0 96h24v24h-24z'/%3E%3Cpath stroke='%23E5EAEB' stroke-width='2' d='M0 1H120M1 0V120M0 25H120M25 0V120M0 49H120M49 0V120M0 73H120M73 0V120M0 97H120M97 0V120'/%3E%3C/svg%3E") 0 100%; }
+body.bath #stage, body.lib #stage { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cg stroke='%23000' stroke-opacity='.2' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M1.8 1.6 4.8 6.6M10.2 1.6 7.2 6.6'/%3E%3C/g%3E%3C/svg%3E"); }
 #band { position: absolute; left: 0; bottom: 0; image-rendering: pixelated; pointer-events: none; max-width: 100%; object-fit: cover; object-position: left; }
 #chatlog, #term { bottom: var(--band); }
-#bar { position: relative; padding: 26px 18px 14px; }
-#bar::before { content: ""; position: absolute; left: 4px; right: 4px; top: 2px; height: 12px; background: linear-gradient(var(--w3) 0 2px, var(--w1) 2px 10px, var(--w2) 10px); }
-#input { border-color: transparent; }
+#bar { position: relative; padding: 10px 14px 12px; }
 @media (max-height: 400px) { #band { display: none; } #chatlog, #term { bottom: 0; } }   /* 창이 낮으면 글이 먼저 */
