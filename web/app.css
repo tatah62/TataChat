@@ -43,3 +43,18 @@ body.mode-chat #term, body.mode-term #chatlog { visibility: hidden; }
 body.dragging #stage::after { content: "여기에 놓기"; position: absolute; inset: 8px; z-index: 6; display: grid; place-items: center; border: 2px dashed var(--cur); border-radius: 12px; background: var(--card); font-size: 15px; pointer-events: none; }
 #model { width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); font: inherit; }
 #modeltag:empty { display: none; }
+
+/* 탭 줄 (tabs.js) */
+#tabs { display: none; } body.has-tabs #tabs { display: flex; flex: none; align-items: center; gap: 4px; padding: 0 14px 4px; }
+#tabs .ts { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; } #tabs .ts::-webkit-scrollbar { display: none; }
+.tab { display: flex; align-items: center; gap: 6px; flex: 0 1 180px; min-width: 84px; height: 26px; padding: 0 4px 0 10px; border-radius: 7px; color: var(--fg); opacity: .7; font-size: 12px; cursor: default; user-select: none; }
+.tab:hover { opacity: 1; background: color-mix(in srgb, var(--bg) 50%, transparent); } .tab.on { opacity: 1; background: var(--bg); }
+.tab .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab input { width: 100%; border: 0; border-bottom: 1px solid var(--cur); background: none; color: inherit; font: inherit; padding: 0; outline: none; }
+#tabs button { flex: none; border: 0; background: none; color: inherit; width: 20px; height: 20px; padding: 0; border-radius: 5px; font-size: 10px; line-height: 1; cursor: pointer; }
+#tabs button:hover { background: var(--sel); } #tabs .new { width: 26px; height: 26px; font-size: 14px; color: var(--fg); }
+.tab .x { opacity: 0; } .tab:hover .x, .tab.on .x { opacity: .7; }
+.tab .st { display: none; flex: none; font: bold 11px/1 sans-serif; }
+.tab[data-s=busy] .st, .tab[data-s=done] .st { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--cur); } .tab[data-s=busy] .st { animation: bl 1.2s infinite; }
+.tab[data-s=done] .st { background: var(--green); }
+.tab[data-s=wait] { opacity: 1; } .tab[data-s=wait] .st { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--cur); color: var(--bg); } .tab[data-s=wait] .st::before { content: "?"; }

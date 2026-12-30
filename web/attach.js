@@ -33,26 +33,26 @@ window.Attach = (function () {
   });
   const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(f); });
 
-  async function addPath(p) {
+  async function addPath(p, to) {
     const it = { name: base(p), path: p }, src = await TC.call('readImage', { path: p });
     if (src) { try { it.url = await shrink(src); } catch (e) { } }   // 못 읽는 그림은 경로만
-    items.push(it);
+    to.push(it);
   }
-  async function addFile(f) {   // 경로를 모르는 것 (스크린샷, 웹에서 복사한 그림)
+  async function addFile(f, to) {   // 경로를 모르는 것 (스크린샷, 웹에서 복사한 그림)
     if (!/^image\//.test(f.type)) { TCChat.note(`${f.name || '이 파일'}은 여기선 못 붙여. 그림만 돼.`); return; }
-    try { items.push({ name: '그림', url: await shrink(await read(f)) }); } catch (e) { TCChat.note('그림을 못 읽었어.'); }
+    try { to.push({ name: '그림', url: await shrink(await read(f)) }); } catch (e) { TCChat.note('그림을 못 읽었어.'); }
   }
-  const queue = f => { work = work.then(f).catch(() => { }).then(paint); return work; };
-  const addPaths = ps => queue(async () => { for (const p of ps) await addPath(p); });
-  const addFiles = fs => queue(async () => { for (const f of fs) await addFile(f); });
+  const queue = f => { const to = items; work = work.then(() => f(to)).catch(() => { }).then(paint); return work; };
+  const addPaths = ps => queue(async to => { for (const p of ps) await addPath(p, to); });
+  const addFiles = fs => queue(async to => { for (const f of fs) await addFile(f, to); });
 
   window.addEventListener('paste', e => {
     const cd = e.clipboardData, fs = [...(cd ? cd.files : [])];
     if (!fs.length || cd.getData('text/plain')) return;   // 글이 같이 있으면(워드·엑셀) 글로 붙임
     e.preventDefault();
-    queue(async () => {
+    queue(async to => {
       const ps = await TC.call('clip');   // Finder에서 복사한 파일이면 경로가 옴
-      if (ps && ps.length) for (const p of ps) await addPath(p); else for (const f of fs) await addFile(f);
+      if (ps && ps.length) for (const p of ps) await addPath(p, to); else for (const f of fs) await addFile(f, to);
     });
   });
   const drag = on => document.body.classList.toggle('dragging', !!on);
@@ -63,9 +63,9 @@ window.Attach = (function () {
 
   return {
     addPaths, addFiles, drag,
-    any: () => items.length > 0,
+    box: () => items, swap(b) { items = b; paint(); },   // 탭마다 따로 모아 둠 (tabs.js)
     settle: () => work,   // 아직 읽는 중인 그림 기다리기
-    take() { const r = items; items = []; paint(); return r; },
+    take(b) { const r = b.splice(0); paint(); return r; },
     // Claude에게 보낼 모양
     content(text, list) {
       const ps = list.filter(x => x.path).map(x => '- ' + x.path);

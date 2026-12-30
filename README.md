@@ -2,7 +2,8 @@
 
 Claude Code를 말풍선으로 쓰는 가벼운 앱 (맥·윈도우). 왈리미 온천 배경.
 
-- 창 하나 = 폴더 하나 = Claude 하나
+- 탭 하나 = 대화 하나 = Claude 하나 (폴더도 탭마다). 맥은 아직 창 하나에 대화 하나
+- 탭(윈도우): Ctrl+T 새 탭 · Ctrl+W 탭 닫기 · Ctrl+Tab / Ctrl+1~9 옮기기 · 제목은 Claude가 지어 주고, 두 번 누르거나 F2로 고침
 - 테마는 설정창(⚙ 또는 ⌘,)에서: **온천** · **도서관** · **사무실** · **숲속 탕**. ⌘L로도 바뀜. 창턱 위에서 왈리미 손님들이 움직임
 - ⌘N 새 창(폴더 고르기) · ⌘O 이 창 폴더 바꾸기 · ⌘R 새 대화 · ⌘= / ⌘- 글자 크기
 - 글은 아래 입력줄에 침 (한글 조합 때문에).
@@ -18,7 +19,7 @@ zsh tools/build.sh        # → /Applications/타타챗.app
 cd win
 npm install
 npm start          # 바로 켜 보기
-npm run dist       # → win/dist/TataChat-0.2.1-win-setup.exe
+npm run dist       # → win/dist/TataChat-0.3.4-win-setup.exe
 ```
 - ⌘ 대신 **Ctrl** (Ctrl+L, Ctrl+N…). 메뉴는 왼쪽 위 ☰
 - `npm start`에서 electron이 없다고 하면 `node node_modules/electron/install.js`
@@ -36,6 +37,7 @@ npm run dist       # → win/dist/TataChat-0.2.1-win-setup.exe
 | `app/Term.swift` (+ `pty.c`) | 터미널 모드: claude를 진짜 터미널로 |
 | `app/Chat.swift` | 말풍선 모드: claude -p stream-json, 지난 대화 읽기 |
 | `web/app.js` | 모드·테마 바꾸기, 입력줄 |
+| `web/tabs.js` | 탭 줄: 열기·닫기·이름·상태 표시 |
 | `web/term.js` | xterm 화면 |
 | `web/chat.js` + `chat.css` | 말풍선 그리기, "해도 돼?" 버튼 |
 | `web/attach.js` + `app/Attach.swift` | 그림·파일 붙이기 (붙여넣기, 끌어다 놓기) |

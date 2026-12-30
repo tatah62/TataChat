@@ -44,10 +44,11 @@ window.TC = (function () {
   function focus() { setTimeout(() => input.focus(), 0); }
   async function submit() {
     const t = input.value;
-    if (!TCChat.ready()) return;   // 꺼져 있으면 쓴 글을 안 지움
+    const chat = Tabs.cur.chat, box = Attach.box();   // 그림을 기다리는 사이 탭을 옮겨도 이 탭으로 보냄
+    if (!chat.ready()) return;   // 꺼져 있으면 쓴 글을 안 지움
     input.value = ''; autosize();
     await Attach.settle();
-    if (t.trim() || Attach.any()) { TCChat.send(t, Attach.take()); talked = true; }
+    if (t.trim() || box.length) { chat.send(t, Attach.take(box)); talked = true; }
   }
   input.addEventListener('input', autosize);
   input.addEventListener('keydown', e => {
@@ -75,17 +76,17 @@ window.TC = (function () {
     call, focus, fontSize: () => S.fs,
     _r(id, v) { const f = wait.get(id); if (f) { wait.delete(id); f(v); } },
     _term(b64) { TCTerm.data(b64); },
-    _chat(line) { TCChat.event(line); },
-    _exit(k) { k === 'chat' ? TCChat.exited() : TCTerm.exited(); },
+    _chat(line, tab) { Tabs.byId(tab)?.chat.event(line); },
+    _exit(k, tab) { k === 'chat' ? Tabs.byId(tab)?.chat.exited() : TCTerm.exited(); },
     // 메뉴(⌘L ⌘R ⌘O ⌘= ⌘-)
     toggleMode() { },   // 맥 메뉴에 아직 남아 있어서 눌러도 아무 일 없게
     toggleTheme() { setTheme(THEMES[(THEMES.indexOf(S.theme) + 1) % THEMES.length]); },
     settings,
     restart() { start(); },
-    async pickFolder() { const r = await call('pickFolder'); if (r && r.cwd) start(); },
+    async pickFolder() { const t = Tabs.cur, r = await call('pickFolder', { tab: t.id }); if (r && r.cwd) { t.chat.start(); focus(); } },
     zoom,
   };
   // 켜질 때
-  setTimeout(() => { setTheme(S.theme); zoom(0); paintMode(); start(); }, 0);
+  setTimeout(() => { setTheme(S.theme); zoom(0); paintMode(); Tabs.first(); }, 0);
   return api;
 })();

@@ -1,13 +1,14 @@
 // 말풍선 모드: Claude Code를 화면 없이(stream-json) 돌리고 메신저처럼 그림 (모양은 chat.css)
 //   내 말 = 오른쪽 말풍선 · Claude 답 = 왼쪽 말풍선(깜찍이) · 파일 읽기/명령 = 한 줄로 접힘 · "이거 해도 돼?" = 버튼
 // 타타뷰 web/chat.js에서 가져와 줄임
-window.TCChat = (function () {
-  const log = document.getElementById('chatlog');
+// 탭마다 하나씩 만듦 (tabs.js). log = 그 탭의 말풍선 칸
+window.makeChat = function (log, { tab, from, title, onTitle, onState, onSid }) {
+  const call = (cmd, a) => TC.call(cmd, { ...a, tab });
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const base = p => String(p || '').split(/[\\/]/).pop();
   const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
   const md = s => { try { return marked.parse(s || ''); } catch (e) { return `<p>${esc(s)}</p>`; } };
-  let typing = null, running = false, busy = false, stopped = false, sid = null, turn = null, curMsg = null;
+  let typing = null, running = false, busy = false, stopped = false, asked = false, pend = 0, sid = null, turn = null, curMsg = null;
   const streamed = new Set(), tools = new Map(), always = new Set(), edits = new Map();
 
   const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
@@ -18,19 +19,20 @@ window.TCChat = (function () {
     if (!typing) { typing = document.createElement('div'); typing.className = 'c-typing'; stick(() => log.appendChild(typing)); }
     typing.innerHTML = `<span class="dots"><span></span><span></span><span></span></span>${esc(text)}`;
   }
+  const state = () => onState(!busy ? '' : pend ? 'wait' : 'busy');
   const note = t => add(`<div class="c-note">${esc(t)}</div>`);
 
   // ---------- 시작 · 보내기 · 멈추기 ----------
   async function start({ resume, replayIt } = {}) {
-    busy = false; turn = null; sid = null; [streamed, tools, always, edits].forEach(x => x.clear());
+    busy = false; asked = !!replayIt; pend = 0; turn = null; sid = replayIt && resume || null; if (!replayIt) onTitle('', true); onState(''); [streamed, tools, always, edits].forEach(x => x.clear());
     log.innerHTML = ''; typing = null;
     if (replayIt) {   // 터미널에서 넘어올 때: 그 대화를 다시 그리고 같은 번호로 이어감
-      const h = await TC.call('history', { sid: resume || '' });
-      if (h && h.sid) { resume = h.sid; sid = h.sid; replay(h.lines || []); note('여기까지 지난 대화'); } else resume = '';
+      const h = await call('history', { sid: resume || '' });
+      if (h && h.sid) { resume = h.sid; sid = h.sid; replay(h.lines || []); note('여기까지 지난 대화'); } else { resume = ''; sid = null; asked = false; note('지난 대화를 못 찾아서 새로 시작해'); }
     }
-    const r = await TC.call('chatStart', { resume: resume || '' });
+    const r = await call('chatStart', { resume: resume || '', from });
     running = !!(r && r.ok);
-    if (!running) note('Claude를 시작할 수 없어. 터미널에서 claude가 되는지 확인해줘.'); else Model.begin();
+    if (!running) note('Claude를 시작할 수 없어. 터미널에서 claude가 되는지 확인해줘.'); else Model.begin(call);
   }
   function ready() { if (!running) note('Claude가 꺼져 있어. ⌘R 누르면 새로 시작해.'); return running; }
   function send(text, atts = []) {
@@ -39,12 +41,16 @@ window.TCChat = (function () {
     const pics = atts.map(x => x.url ? `<img src="${x.url}" alt="${esc(x.name)}">` : `<span>${esc(x.name)}</span>`).join('');
     add(`<div class="c-me">${pics ? `<div class="pics">${pics}</div>` : ''}${text.trim() ? md(text) : ''}</div>`);
     log.scrollTop = log.scrollHeight;
-    TC.call('chatWrite', { line: JSON.stringify({ type: 'user', message: { role: 'user', content: Attach.content(text, atts) } }) });
-    busy = true; stopped = false; turn = null; setTyping('생각 중…');
+    call('chatWrite', { line: JSON.stringify({ type: 'user', message: { role: 'user', content: Attach.content(text, atts) } }) });
+    busy = true; stopped = false; turn = null; setTyping('생각 중…'); state();
+    if (!asked) {   // 첫 말: 우선 그 말을 제목으로, 곧 Claude가 지은 제목이 오면 바꿈
+      asked = true; onTitle(clip(text, 24) || atts[0].name);
+      if (text.trim()) call('chatWrite', { line: JSON.stringify({ type: 'control_request', request_id: 'title', request: { subtype: 'generate_session_title', description: text.slice(0, 2000), persist: false } }) });
+    }
   }
   function interrupt() {
     if (!busy) return false;
-    TC.call('chatWrite', { line: JSON.stringify({ type: 'control_request', request_id: 'int' + Date.now(), request: { subtype: 'interrupt' } }) });
+    call('chatWrite', { line: JSON.stringify({ type: 'control_request', request_id: 'int' + Date.now(), request: { subtype: 'interrupt' } }) });
     stopped = true; setTyping('멈추는 중…'); return true;
   }
 
@@ -117,7 +123,7 @@ window.TCChat = (function () {
   }
 
   // ---------- 알림 (창을 보고 있으면 앱이 안 띄움) ----------
-  const notify = (title, body) => TC.call('notify', { title, body: clip(String(body || '').replace(/[*_`#>]+/g, ''), 140) });
+  const notify = (head, body) => call('notify', { title: head, chat: title(), body: clip(String(body || '').replace(/[*_`#>]+/g, ''), 140) });
 
   // ---------- 질문 카드: 하나/여러 개 고르기 + 직접 쓰기 ----------
   //   하나만 고르는 질문뿐이면 누르자마자 보내고, 여러 개 고르기나 직접 쓴 글이 있으면 "보내기"로
@@ -157,10 +163,11 @@ window.TCChat = (function () {
   // ---------- "이거 해도 돼?" ----------
   function permCard(req) {
     const r = req.request, name = r.tool_name, i = r.input || {};
-    const reply = (allow, extra) => TC.call('chatWrite', { line: JSON.stringify({ type: 'control_response', response: { subtype: 'success', request_id: req.request_id,
+    const answer = (allow, extra) => call('chatWrite', { line: JSON.stringify({ type: 'control_response', response: { subtype: 'success', request_id: req.request_id,
       response: allow ? { behavior: 'allow', updatedInput: extra || i } : { behavior: 'deny', message: '사용자가 안 된다고 했어' } } }) });
-    if (always.has(name)) { reply(true); return; }
-    setTyping('');
+    if (always.has(name)) { answer(true); return; }
+    const reply = (allow, extra) => { answer(allow, extra); pend = Math.max(0, pend - 1); state(); };
+    pend++; state(); setTyping('');
     const t = ensureTurn();
     const d = document.createElement('div'); d.className = 'c-perm';
     if (name === 'AskUserQuestion' && Array.isArray(i.questions)) {
@@ -192,8 +199,12 @@ window.TCChat = (function () {
   function event(o) {
     if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { return; } }
     const ty = o.type;
-    if (ty === 'control_response') { Model.reply(o.response || {}); return; }
-    if (ty === 'system') { if (o.subtype === 'init') sid = o.session_id; return; }
+    if (ty === 'control_response') {
+      const r = o.response || {};
+      if (r.request_id === 'title') { const s = r.response && r.response.title; if (s) onTitle(clip(s, 60)); } else Model.reply(r, note);
+      return;
+    }
+    if (ty === 'system') { if (o.subtype === 'init' && sid !== o.session_id) { sid = o.session_id; onSid(); } return; }
     if (ty === 'stream_event') {
       const ev = o.event || {};
       if (ev.type === 'message_start') curMsg = ev.message && ev.message.id;
@@ -223,7 +234,7 @@ window.TCChat = (function () {
     }
     if (ty === 'control_request' && o.request && o.request.subtype === 'can_use_tool') { permCard(o); return; }
     if (ty === 'result') {
-      busy = false; setTyping('');
+      busy = false; pend = 0; setTyping(''); state();
       if (turn && turn.n) { const sec = Math.round((Date.now() - turn.t0) / 1000); turn.el.querySelectorAll('.c-steps summary').forEach(x => { if (!/·/.test(x.textContent)) x.textContent += ` · ${sec}초`; }); }
       if (o.is_error || (o.subtype && o.subtype !== 'success')) note('중간에 멈췄어' + (o.result ? ': ' + clip(o.result, 200) : ''));
       if (!stopped) notify(o.is_error ? '중간에 멈췄어' : '답 왔어', o.result);
@@ -249,8 +260,8 @@ window.TCChat = (function () {
     edits.clear(); turn = null; setTyping('');
     log.scrollTop = log.scrollHeight;
   }
-  function exited() { if (running) { running = false; busy = false; setTyping(''); note('Claude가 끝났어. ⌘R 누르면 새로 시작해.'); } }
-  log.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o && o.dataset.open) TC.call('openPath', { path: o.dataset.open }); });
+  function exited() { if (running) { running = false; busy = false; pend = 0; setTyping(''); state(); note('Claude가 끝났어. ⌘R 누르면 새로 시작해.'); } }
+  log.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o && o.dataset.open) call('openPath', { path: o.dataset.open }); });
 
-  return { start, ready, note, send, interrupt, event, exited, isBusy: () => busy, sessionId: () => sid };
-})();
+  return { call, start, ready, note, send, interrupt, event, exited, isBusy: () => busy, sessionId: () => sid };
+};
